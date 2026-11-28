@@ -1,0 +1,62 @@
+package com.duobee.lightvela
+
+import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.WebStorage
+import android.webkit.WebView
+import android.widget.RadioGroup
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.materialswitch.MaterialSwitch
+
+class SettingsActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_settings)
+        val prefs = Prefs(this)
+
+        findViewById<MaterialToolbar>(R.id.settings_toolbar).setNavigationOnClickListener { finish() }
+
+        val group = findViewById<RadioGroup>(R.id.home_group)
+        group.check(if (prefs.homeSite == HomeSite.CN) R.id.home_cn else R.id.home_intl)
+        group.setOnCheckedChangeListener { _, id ->
+            prefs.homeSite = if (id == R.id.home_intl) HomeSite.INTL else HomeSite.CN
+            toast(getString(R.string.home_changed, prefs.homeSite.label))
+        }
+
+        val desktop = findViewById<MaterialSwitch>(R.id.desktop_switch)
+        desktop.isChecked = prefs.desktopUa
+        desktop.setOnCheckedChangeListener { _, checked -> prefs.desktopUa = checked }
+
+        findViewById<TextView>(R.id.btn_clear_cookies).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.clear_cookies)
+                .setMessage(R.string.clear_cookies_confirm)
+                .setPositiveButton(R.string.clear) { _, _ -> clearCookies() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        findViewById<TextView>(R.id.btn_clear_cache).setOnClickListener {
+            // WebView 缓存是应用级的，用临时实例清除即可
+            WebView(this).apply { clearCache(true); destroy() }
+            toast(getString(R.string.cache_cleared))
+        }
+
+        findViewById<TextView>(R.id.about_version).text =
+            getString(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+    }
+
+    private fun clearCookies() {
+        WebStorage.getInstance().deleteAllData()
+        CookieManager.getInstance().removeAllCookies {
+            CookieManager.getInstance().flush()
+            toast(getString(R.string.cookies_cleared))
+        }
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+}

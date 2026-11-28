@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LightVela</string>
+    <string name="app_subtitle">非官方个人客户端</string>
+
+    <string name="back">后退</string>
+    <string name="forward">前进</string>
+    <string name="refresh">刷新</string>
+    <string name="home">首页</string>
+    <string name="more">更多</string>
+    <string name="show_toolbar">显示工具栏</string>
+    <string name="open_in_browser">在浏览器打开</string>
+    <string name="clear_cache">清除缓存</string>
+    <string name="desktop_mode">桌面版</string>
+    <string name="hide_toolbar">隐藏工具栏</string>
+    <string name="settings">设置</string>
+
+    <string name="error_title">页面加载失败</string>
+    <string name="error_detail">%1$s（错误码 %2$d）\n%3$s</string>
+    <string name="retry">重试</string>
+    <string name="renderer_gone">页面进程已重启</string>
+
+    <string name="press_again_to_exit">再按一次退出</string>
+    <string name="cache_cleared">已清除缓存</string>
+    <string name="desktop_on">已切换为桌面版</string>
+    <string name="desktop_off">已切换为手机版</string>
+
+    <string name="no_browser">没有可用的浏览器</string>
+    <string name="app_not_installed">无法打开%1$s，请确认已安装</string>
+    <string name="corresponding_app">对应应用</string>
+    <string name="bad_link">链接格式不正确</string>
+
+    <string name="choose_file">选择文件</string>
+    <string name="no_file_picker">没有可用的文件选择器</string>
+
+    <string name="channel_downloads">下载</string>
+    <string name="download_started">开始下载：%1$s</string>
+    <string name="download_saved">已保存到“下载”：%1$s</string>
+    <string name="download_done">下载完成</string>
+    <string name="download_failed">下载失败</string>
+    <string name="blob_unsupported">当前页面不支持此类下载，可尝试“在浏览器打开”</string>
+    <string name="storage_denied">未授予存储权限，无法保存文件</string>
+
+    <string name="settings_home">首页地址</string>
+    <string name="home_cn">国内版 lightvela.com</string>
+    <string name="home_intl">国际版 lightvela.ai</string>
+    <string name="home_changed">首页已切换为%1$s，返回后生效</string>
+    <string name="settings_browse">浏览</string>
+    <string name="desktop_ua">桌面版 UA</string>
+    <string name="settings_data">数据</string>
+    <string name="clear_cookies">清除 Cookie</string>
+    <string name="clear_cookies_confirm">将清除所有 Cookie 与网站本地存储，之后需要重新登录。确定吗？</string>
+    <string name="clear">清除</string>
+    <string name="cookies_cleared">已清除 Cookie，请重新登录</string>
+    <string name="settings_about">关于</string>
+    <string name="about_version">版本 %1$s（%2$d）</string>
+    <string name="about_disclaimer">LightVela 客户端是非官方个人客户端，仅用 WebView 包装 LightVela 官方网页控制台，与腾讯及 LightVela 官方无关。\n\nApp 不调用任何未公开接口，不经手、不存储任何账号密码或验证码；登录全部在官方网页内完成。</string>
+</resources>
