@@ -19,6 +19,7 @@ import android.os.SystemClock
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
+import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -90,6 +91,13 @@ class MainActivity : AppCompatActivity() {
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    private var pendingMediaRequest: PermissionRequest? = null
+    private val mediaPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val request = pendingMediaRequest ?: return@registerForActivityResult
+        pendingMediaRequest = null
+        answerMediaRequest(request)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -108,7 +116,7 @@ class MainActivity : AppCompatActivity() {
         appliedHome = savedInstanceState?.getString(STATE_APPLIED_HOME)
             ?.let { saved -> HomeSite.entries.firstOrNull { it.name == saved } }
             ?: prefs.homeSite
-        if (!restored) webView.loadUrl(prefs.homeSite.url)
+        if (!restored) webView.loadUrl(prefs.startUrl())
     }
 
     private fun bindViews() {
@@ -156,6 +164,8 @@ class MainActivity : AppCompatActivity() {
             allowFileAccess = false
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            // Bot 语音回复需要自动播放
+            mediaPlaybackRequiresUserGesture = false
         }
         // 深色模式以页面自身（prefers-color-scheme）为准，不做算法强制反色
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
@@ -214,11 +224,51 @@ class MainActivity : AppCompatActivity() {
         btnForward.setOnClickListener { if (webView.canGoForward()) webView.goForward() }
         findViewById<View>(R.id.btn_refresh).setOnClickListener { if (mainFrameFailed) retry() else webView.reload() }
         findViewById<View>(R.id.btn_home).setOnClickListener { goHome() }
+        findViewById<View>(R.id.btn_nav).setOnClickListener { showQuickNav(it) }
         findViewById<View>(R.id.btn_more).setOnClickListener { showMoreMenu(it) }
         showToolbarFab.setOnClickListener { setToolbarHidden(false) }
         setToolbarHidden(prefs.toolbarHidden)
         updateNavButtons()
     }
+
+    private fun showQuickNav(anchor: View) {
+        val menu = PopupMenu(this, anchor)
+        QuickNav.Entry.entries.forEachIndexed { i, entry -> menu.menu.add(0, i, i, entry.label) }
+        menu.setOnMenuItemClickListener { item ->
+            val entry = QuickNav.Entry.entries[item.itemId]
+            webView.loadUrl(QuickNav.build(entry, currentUrl(), prefs.homeSite.url))
+            true
+        }
+        menu.show()
+    }
+
+    /** 只给 LightVela 自家页面授予麦克风/摄像头；缺安卓权限时先申请，拒绝则 deny 并提示。 */
+    private fun onMediaPermissionRequest(request: PermissionRequest) {
+        val wanted = MediaPermissions.androidPermissionsFor(request.resources)
+        if (!QuickNav.isLightVelaUrl(request.origin.toString()) || wanted.isEmpty()) {
+            request.deny()
+            return
+        }
+        val missing = wanted.values.filterNot(::hasPermission).distinct()
+        if (missing.isEmpty()) {
+            answerMediaRequest(request)
+        } else {
+            pendingMediaRequest?.deny()
+            pendingMediaRequest = request
+            mediaPermissions.launch(missing.toTypedArray())
+        }
+    }
+
+    private fun answerMediaRequest(request: PermissionRequest) {
+        val grant = MediaPermissions.grantable(request.resources, ::hasPermission)
+        if (grant.size < MediaPermissions.androidPermissionsFor(request.resources).size) {
+            toast(getString(R.string.media_permission_denied))
+        }
+        if (grant.isEmpty()) request.deny() else request.grant(grant)
+    }
+
+    private fun hasPermission(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun showMoreMenu(anchor: View) {
         val menu = PopupMenu(this, anchor)
@@ -270,11 +320,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun goHome() {
-        webView.loadUrl(prefs.homeSite.url)
+        webView.loadUrl(prefs.homeUrl(currentUrl()))
     }
 
     private fun retry() {
-        val url = failedUrl ?: webView.url ?: prefs.homeSite.url
+        val url = failedUrl ?: webView.url ?: prefs.startUrl()
         mainFrameFailed = false
         errorView.isVisible = false
         webView.loadUrl(url)
@@ -367,6 +417,12 @@ class MainActivity : AppCompatActivity() {
         override fun onProgressChanged(view: WebView, newProgress: Int) {
             progress.setProgressCompat(newProgress, true)
             progress.isVisible = newProgress < 100
+        }
+
+        override fun onPermissionRequest(request: PermissionRequest) = onMediaPermissionRequest(request)
+
+        override fun onPermissionRequestCanceled(request: PermissionRequest) {
+            if (pendingMediaRequest == request) pendingMediaRequest = null
         }
 
         override fun onShowFileChooser(
@@ -508,12 +564,13 @@ class MainActivity : AppCompatActivity() {
         if (appliedHome != home) {
             appliedHome = home
             webView.clearHistory()
-            webView.loadUrl(home.url)
+            webView.loadUrl(prefs.homeUrl(null))
         }
     }
 
     override fun onPause() {
         CookieManager.getInstance().flush()
+        webView.url?.takeIf(QuickNav::isLightVelaUrl)?.let { prefs.lastUrl = it }
         if (!webViewGone) webView.onPause()
         super.onPause()
     }
@@ -525,6 +582,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        pendingMediaRequest?.deny()
+        pendingMediaRequest = null
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         if (!webViewGone) {

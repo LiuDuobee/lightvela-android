@@ -41,10 +41,17 @@
     <string name="blob_unsupported">当前页面不支持此类下载，可尝试“在浏览器打开”</string>
     <string name="storage_denied">未授予存储权限，无法保存文件</string>
 
-    <string name="settings_home">首页地址</string>
+    <string name="settings_home">站点</string>
+    <string name="settings_start">启动页</string>
+    <string name="start_chat">聊天页（默认）</string>
+    <string name="start_site">官网首页</string>
+    <string name="start_last">上次退出时的页面</string>
+    <string name="start_changed">下次启动生效；首页按钮立即按新设置跳转</string>
+    <string name="quick_nav">快捷导航</string>
+    <string name="media_permission_denied">未授予麦克风/摄像头权限，语音功能不可用</string>
     <string name="home_cn">国内版 lightvela.com</string>
     <string name="home_intl">国际版 lightvela.ai</string>
-    <string name="home_changed">首页已切换为%1$s，返回后生效</string>
+    <string name="home_changed">站点已切换为%1$s，返回后生效</string>
     <string name="settings_browse">浏览</string>
     <string name="desktop_ua">桌面版 UA</string>
     <string name="settings_data">数据</string>

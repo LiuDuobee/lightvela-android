@@ -46,6 +46,34 @@
                     android:text="@string/home_intl" />
             </RadioGroup>
 
+            <TextView style="@style/SettingsHeader" android:text="@string/settings_start" />
+
+            <RadioGroup
+                android:id="@+id/start_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="12dp"
+                android:paddingEnd="20dp">
+
+                <RadioButton
+                    android:id="@+id/start_chat"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="@string/start_chat" />
+
+                <RadioButton
+                    android:id="@+id/start_site"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="@string/start_site" />
+
+                <RadioButton
+                    android:id="@+id/start_last"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="@string/start_last" />
+            </RadioGroup>
+
             <TextView style="@style/SettingsHeader" android:text="@string/settings_browse" />
 
             <com.google.android.material.materialswitch.MaterialSwitch

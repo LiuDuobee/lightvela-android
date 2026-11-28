@@ -7,12 +7,33 @@ enum class HomeSite(val url: String, val label: String) {
     INTL("https://lightvela.ai/", "国际版 lightvela.ai"),
 }
 
+/** 启动后打开的页面。 */
+enum class StartPage { CHAT, SITE, LAST }
+
 class Prefs(context: Context) {
     private val sp = context.applicationContext.getSharedPreferences("lightvela", Context.MODE_PRIVATE)
 
     var homeSite: HomeSite
         get() = runCatching { HomeSite.valueOf(sp.getString(KEY_HOME, null) ?: "") }.getOrDefault(HomeSite.CN)
         set(value) = sp.edit().putString(KEY_HOME, value.name).apply()
+
+    var startPage: StartPage
+        get() = runCatching { StartPage.valueOf(sp.getString(KEY_START, null) ?: "") }.getOrDefault(StartPage.CHAT)
+        set(value) = sp.edit().putString(KEY_START, value.name).apply()
+
+    /** 上次离开时的 LightVela 页面，只存在本机 SharedPreferences。 */
+    var lastUrl: String?
+        get() = sp.getString(KEY_LAST_URL, null)
+        set(value) = sp.edit().putString(KEY_LAST_URL, value).apply()
+
+    /** 首页按钮 / 切换站点后的落点：选「官网首页」回官网，否则回对话页（沿用当前 bot）。 */
+    fun homeUrl(currentUrl: String?): String =
+        if (startPage == StartPage.SITE) homeSite.url
+        else QuickNav.build(QuickNav.Entry.CHAT, currentUrl, homeSite.url)
+
+    /** 冷启动时打开的页面。 */
+    fun startUrl(): String =
+        lastUrl?.takeIf { startPage == StartPage.LAST && QuickNav.isLightVelaUrl(it) } ?: homeUrl(null)
 
     var desktopUa: Boolean
         get() = sp.getBoolean(KEY_DESKTOP_UA, false)
@@ -24,6 +45,8 @@ class Prefs(context: Context) {
 
     private companion object {
         const val KEY_HOME = "home_site"
+        const val KEY_START = "start_page"
+        const val KEY_LAST_URL = "last_url"
         const val KEY_DESKTOP_UA = "desktop_ua"
         const val KEY_TOOLBAR_HIDDEN = "toolbar_hidden"
     }

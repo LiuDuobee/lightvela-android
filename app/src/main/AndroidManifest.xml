@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 仅用于 blob 下载完成通知（http 下载由系统 DownloadManager 通知） -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 网页「语音输入 / 打电话给 Bot」用麦克风；摄像头仅在网页请求视频时才申请。都是首次使用时才弹窗 -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- 仅 Android 8-9 写公共“下载”目录需要 -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

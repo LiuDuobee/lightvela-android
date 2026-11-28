@@ -28,6 +28,14 @@ class SettingsActivity : AppCompatActivity() {
             toast(getString(R.string.home_changed, prefs.homeSite.label))
         }
 
+        val startIds = mapOf(StartPage.CHAT to R.id.start_chat, StartPage.SITE to R.id.start_site, StartPage.LAST to R.id.start_last)
+        val startGroup = findViewById<RadioGroup>(R.id.start_group)
+        startGroup.check(startIds.getValue(prefs.startPage))
+        startGroup.setOnCheckedChangeListener { _, id ->
+            prefs.startPage = startIds.entries.first { it.value == id }.key
+            toast(getString(R.string.start_changed))
+        }
+
         val desktop = findViewById<MaterialSwitch>(R.id.desktop_switch)
         desktop.isChecked = prefs.desktopUa
         desktop.setOnCheckedChangeListener { _, checked -> prefs.desktopUa = checked }

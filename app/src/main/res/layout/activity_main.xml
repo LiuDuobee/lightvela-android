@@ -113,6 +113,12 @@
             android:src="@drawable/ic_home" />
 
         <ImageButton
+            android:id="@+id/btn_nav"
+            style="@style/BarButton"
+            android:contentDescription="@string/quick_nav"
+            android:src="@drawable/ic_apps" />
+
+        <ImageButton
             android:id="@+id/btn_more"
             style="@style/BarButton"
             android:contentDescription="@string/more"
