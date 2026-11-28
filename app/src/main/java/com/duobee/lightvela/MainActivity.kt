@@ -572,8 +572,10 @@ class MainActivity : AppCompatActivity() {
 
     /** [source] 是发起下载的 WebView：blob 只能在创建它的页面里读取。 */
     private fun onDownload(source: WebView, url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
-        maybeAskNotificationPermission()
-        when (UrlPolicy.schemeOf(url)) {
+        val scheme = UrlPolicy.schemeOf(url)
+        // http(s) 的完成通知由系统 DownloadManager 发，不需要本 App 的通知权限
+        if (scheme == "blob" || scheme == "data") maybeAskNotificationPermission()
+        when (scheme) {
             "blob" -> {
                 val name = downloads.guessName(url, contentDisposition, mimeType)
                 withStoragePermission {
