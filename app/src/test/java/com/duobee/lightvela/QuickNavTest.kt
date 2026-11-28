@@ -42,6 +42,31 @@ class QuickNavTest {
     }
 
     @Test
+    fun entryPathsMatchSite() {
+        assertEquals(
+            listOf("/agents/chat/", "/agents/automations/", "/agents/skills/", "/agents/channels/", "/agents/connectors/", "/agents/persona/"),
+            Entry.entries.map { it.path },
+        )
+        assertEquals("https://lightvela.com/agents/automations/", QuickNav.build(Entry.AUTOMATIONS, null, cn))
+    }
+
+    @Test
+    fun homeAlwaysUsesSelectedSite() {
+        val intl = "https://lightvela.ai/"
+        // 选国内站点，当前在国际页
+        assertEquals("https://lightvela.com/agents/chat/", QuickNav.home(cn, true, "https://lightvela.ai/agents/skills/?bot=ins-y"))
+        assertEquals("https://lightvela.com/", QuickNav.home(cn, false, "https://lightvela.ai/agents/skills/?bot=ins-y"))
+        // 选国际站点，当前在国内页
+        assertEquals("https://lightvela.ai/agents/chat/", QuickNav.home(intl, true, "https://lightvela.com/agents/skills/?bot=ins-x"))
+        assertEquals("https://lightvela.ai/", QuickNav.home(intl, false, "https://lightvela.com/agents/chat/?bot=ins-x"))
+        // 同站点沿用 bot；子域名页面也回到所选站点的主域
+        assertEquals("https://lightvela.com/agents/chat/?bot=ins-x", QuickNav.home(cn, true, "https://lightvela.com/agents/skills/?bot=ins-x"))
+        assertEquals("https://lightvela.com/agents/chat/?bot=ins-x", QuickNav.home(cn, true, "https://www.lightvela.com/agents/skills/?bot=ins-x"))
+        assertEquals("https://lightvela.com/agents/chat/", QuickNav.home(cn, true, null))
+        assertEquals("https://lightvela.com/agents/chat/", QuickNav.home(cn, true, "https://graph.qq.com/oauth?bot=ins-z"))
+    }
+
+    @Test
     fun followsCurrentSiteAndIgnoresForeignUrls() {
         assertEquals(
             "https://lightvela.ai/agents/chat/?bot=ins-y",

@@ -22,6 +22,21 @@ object QuickNav {
         return if (bot == null) origin + entry.path else "$origin${entry.path}?bot=$bot"
     }
 
+    /**
+     * 首页按钮的落点：永远在用户所选站点 [site] 上。
+     * [chat] 为 true 回对话页，否则回官网首页；只有当前页就在 [site] 上时才沿用它的 bot（两个站点的 bot 不通用）。
+     */
+    fun home(site: String, chat: Boolean, currentUrl: String?): String {
+        val origin = site.trimEnd('/')
+        if (!chat) return "$origin/"
+        val sameSite = lightVelaOrigin(currentUrl)?.let(::siteOf) == siteOf(origin)
+        val bot = botOf(currentUrl).takeIf { sameSite }
+        return if (bot == null) origin + Entry.CHAT.path else "$origin${Entry.CHAT.path}?bot=$bot"
+    }
+
+    private fun siteOf(origin: String): String? =
+        LIGHTVELA_DOMAINS.firstOrNull { origin.endsWith("//$it") || origin.endsWith(".$it") }
+
     /** 当前 URL 的 bot 参数原值（保持已编码形式）；非 LightVela 页面或没有该参数时返回 null。 */
     fun botOf(url: String?): String? {
         if (url == null || lightVelaOrigin(url) == null) return null

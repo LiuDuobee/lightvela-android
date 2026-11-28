@@ -26,10 +26,9 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_LAST_URL, null)
         set(value) = sp.edit().putString(KEY_LAST_URL, value).apply()
 
-    /** 首页按钮 / 切换站点后的落点：选「官网首页」回官网，否则回对话页（沿用当前 bot）。 */
+    /** 首页按钮 / 切换站点后的落点：永远在所选站点上；选「官网首页」回官网，否则回对话页。 */
     fun homeUrl(currentUrl: String?): String =
-        if (startPage == StartPage.SITE) homeSite.url
-        else QuickNav.build(QuickNav.Entry.CHAT, currentUrl, homeSite.url)
+        QuickNav.home(homeSite.url, chat = startPage != StartPage.SITE, currentUrl = currentUrl)
 
     /** 冷启动时打开的页面。 */
     fun startUrl(): String =
