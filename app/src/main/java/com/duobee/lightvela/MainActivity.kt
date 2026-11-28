@@ -497,6 +497,8 @@ class MainActivity : AppCompatActivity() {
     private fun isSafeUploadUri(uri: Uri): Boolean {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
         val authority = uri.authority ?: return false
+        // 工作资料等其他用户的 URI 形如 "10@authority"，不可能指向本用户下本 App 的私有文件
+        if (authority.contains('@')) return true
         val provider = packageManager.resolveContentProvider(authority, 0) ?: return false
         return provider.packageName != packageName
     }
