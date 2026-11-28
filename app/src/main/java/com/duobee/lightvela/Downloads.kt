@@ -87,10 +87,31 @@ class Downloads(private val context: Context) {
         return name
     }
 
+    private class Done(val name: String, val uri: Uri, val mime: String)
+
+    /** Android 13+ 还没拿到通知权限时暂存的完成通知，等授权结果出来后补发或丢弃。 */
+    private val pendingNotifications = mutableListOf<Done>()
+
+    val hasPendingNotifications: Boolean get() = pendingNotifications.isNotEmpty()
+
+    private fun canNotify() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    /** 通知权限刚被授予：补发之前被跳过的完成通知。 */
+    fun flushPendingNotifications() {
+        if (!canNotify()) return
+        val list = pendingNotifications.toList()
+        pendingNotifications.clear()
+        list.forEach { notifyDone(it.name, it.uri, it.mime) }
+    }
+
+    fun dropPendingNotifications() = pendingNotifications.clear()
+
     private fun notifyDone(name: String, uri: Uri, mime: String) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+        if (!canNotify()) {
+            pendingNotifications += Done(name, uri, mime)
+            return
+        }
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, context.getString(R.string.channel_downloads), NotificationManager.IMPORTANCE_DEFAULT)

@@ -90,7 +90,11 @@ class MainActivity : AppCompatActivity() {
         if (granted) job?.invoke() else toast(getString(R.string.storage_denied))
     }
 
-    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var notificationRequestInFlight = false
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationRequestInFlight = false
+        if (granted) downloads.flushPendingNotifications() else warnNotificationsOff()
+    }
 
     private var pendingMediaRequest: PermissionRequest? = null
     private val mediaPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -536,8 +540,19 @@ class MainActivity : AppCompatActivity() {
         }
         val type = mime?.takeIf { it.isNotBlank() } ?: parsed.mimeType
         runCatching { downloads.saveBytes(name, type, parsed.bytes) }
-            .onSuccess { toast(getString(R.string.download_saved, it)) }
+            .onSuccess {
+                toast(getString(R.string.download_saved, it))
+                // 权限框还开着就等它的结果（授予后补发通知）；否则说明已被拒绝，直接提示
+                if (!notificationRequestInFlight) warnNotificationsOff()
+            }
             .onFailure { toast(getString(R.string.download_failed)) }
+    }
+
+    /** 有完成通知因为没有通知权限发不出去：提示用户文件已保存但不会有通知。 */
+    private fun warnNotificationsOff() {
+        if (!downloads.hasPendingNotifications) return
+        downloads.dropPendingNotifications()
+        toast(getString(R.string.notification_denied))
     }
 
     /** API 26-28 写公共“下载”目录需要存储权限；API 29+ 不需要。 */
@@ -556,6 +571,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
+            notificationRequestInFlight = true
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
