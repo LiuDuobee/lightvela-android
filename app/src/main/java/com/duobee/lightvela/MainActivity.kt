@@ -184,12 +184,12 @@ class MainActivity : AppCompatActivity() {
             setAcceptThirdPartyCookies(webView, true)
         }
 
-        setupBridge()
+        setupBridge(webView)
 
         webView.webViewClient = ShellWebViewClient()
         webView.webChromeClient = ShellChromeClient()
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
-            onDownload(url, userAgent, contentDisposition, mimeType)
+            onDownload(webView, url, userAgent, contentDisposition, mimeType)
         }
 
         swipe.setColorSchemeColors(ContextCompat.getColor(this, R.color.brand))
@@ -197,19 +197,19 @@ class MainActivity : AppCompatActivity() {
         swipe.setOnRefreshListener { if (mainFrameFailed) retry() else webView.reload() }
     }
 
-    private fun setupBridge() {
+    private fun setupBridge(target: WebView) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return
-        WebViewCompat.addWebMessageListener(webView, WebBridge.NAME, WebBridge.ALLOWED_ORIGINS) { _, message, _, isMainFrame, _ ->
+        WebViewCompat.addWebMessageListener(target, WebBridge.NAME, WebBridge.ALLOWED_ORIGINS) { _, message, _, isMainFrame, _ ->
             val json = runCatching { JSONObject(message.data ?: return@addWebMessageListener) }.getOrNull()
                 ?: return@addWebMessageListener
             when (json.optString("type")) {
-                "scroll" -> if (isMainFrame) innerScrollAtTop = json.optBoolean("atTop", true)
+                "scroll" -> if (isMainFrame && target === webView) innerScrollAtTop = json.optBoolean("atTop", true)
                 "blob" -> saveDataUrl(json.optString("data"), json.optString("name"), json.optString("mime"))
                 "blobError" -> toast(getString(R.string.download_failed))
             }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(webView, WebBridge.DOCUMENT_START_SCRIPT, WebBridge.ALLOWED_ORIGINS)
+            WebViewCompat.addDocumentStartJavaScript(target, WebBridge.DOCUMENT_START_SCRIPT, WebBridge.ALLOWED_ORIGINS)
         }
     }
 
@@ -540,7 +540,8 @@ class MainActivity : AppCompatActivity() {
                     if (hostedPopup === window) closeHostedPopup()
                 }
             }
-            popup.setDownloadListener { url, ua, cd, mime, _ -> onDownload(url, ua, cd, mime) }
+            setupBridge(popup)
+            popup.setDownloadListener { url, ua, cd, mime, _ -> onDownload(popup, url, ua, cd, mime) }
             val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
             transport.webView = popup
             resultMsg.sendToTarget()
@@ -569,13 +570,14 @@ class MainActivity : AppCompatActivity() {
         return provider.packageName != packageName
     }
 
-    private fun onDownload(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
+    /** [source] 是发起下载的 WebView：blob 只能在创建它的页面里读取。 */
+    private fun onDownload(source: WebView, url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
         maybeAskNotificationPermission()
         when (UrlPolicy.schemeOf(url)) {
             "blob" -> {
                 val name = downloads.guessName(url, contentDisposition, mimeType)
                 withStoragePermission {
-                    webView.evaluateJavascript(WebBridge.blobDownloadScript(url, name)) { r ->
+                    source.evaluateJavascript(WebBridge.blobDownloadScript(url, name)) { r ->
                         if (r?.contains("nobridge") == true) toast(getString(R.string.blob_unsupported))
                     }
                 }
