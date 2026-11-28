@@ -12,6 +12,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
 import android.view.View
@@ -70,6 +72,7 @@ class MainActivity : AppCompatActivity() {
     private var lastBackPressAt = 0L
     private var webViewGone = false
 
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingDownload: (() -> Unit)? = null
 
@@ -404,7 +407,8 @@ class MainActivity : AppCompatActivity() {
                 handled = true
                 v.stopLoading()
                 loadFromPopup(url)
-                v.post { v.destroy() }
+                // 弹窗 WebView 从未挂到窗口上，View.post 不会执行，用主线程 Handler 释放
+                mainHandler.post { v.destroy() }
                 return true
             }
             popup.webViewClient = object : WebViewClient() {
