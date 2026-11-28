@@ -25,7 +25,8 @@ import java.io.File
 class Downloads(private val context: Context) {
 
     fun guessName(url: String, contentDisposition: String?, mimeType: String?): String =
-        FileNames.sanitize(URLUtil.guessFileName(url, contentDisposition, mimeType))
+        // data: URL 没有路径，内容本身不能拿来猜文件名
+        FileNames.sanitize(URLUtil.guessFileName(if (url.startsWith("data:", true)) "" else url, contentDisposition, mimeType))
 
     /** 返回最终文件名。 */
     fun enqueue(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?): String {
