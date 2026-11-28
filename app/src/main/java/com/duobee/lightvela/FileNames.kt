@@ -39,7 +39,7 @@ object FileNames {
         return try {
             val raw = percentDecode(payload)
             val bytes = if (isBase64) {
-                Base64.getDecoder().decode(String(raw, Charsets.US_ASCII).filterNot { it.isWhitespace() })
+                Base64.getMimeDecoder().decode(raw).also { require(isStrictBase64(raw)) { "bad base64" } }
             } else {
                 raw
             }
@@ -49,25 +49,34 @@ object FileNames {
         }
     }
 
-    /** `%XX` 直接还原为原始字节（不经 UTF-8 中转，二进制内容不损坏），其余字符按 UTF-8 编码；`+` 保持原样。 */
-    private fun percentDecode(s: String): ByteArray {
-        val out = java.io.ByteArrayOutputStream(s.length)
+    /** 只允许 base64 字母表、`=` 和空白（MIME 解码器会悄悄跳过其他字符，这里先拒绝）。 */
+    private fun isStrictBase64(raw: ByteArray): Boolean = raw.all { b ->
+        val c = b.toInt()
+        c in 'A'.code..'Z'.code || c in 'a'.code..'z'.code || c in '0'.code..'9'.code ||
+            c == '+'.code || c == '/'.code || c == '='.code || c == ' '.code || c == '\n'.code || c == '\r'.code || c == '\t'.code
+    }
+
+    /** `%XX` 还原为原始字节，其余内容按 UTF-8 字节原样拷贝；`+` 保持原样。整段一次编码、单次遍历，不逐字符分配。 */
+    internal fun percentDecode(s: String): ByteArray {
+        val src = s.toByteArray(Charsets.UTF_8)
+        if (src.indexOf('%'.code.toByte()) < 0) return src
+        val out = ByteArray(src.size)
+        var n = 0
         var i = 0
-        while (i < s.length) {
-            val c = s[i]
-            if (c == '%') {
-                require(i + 2 < s.length) { "bad escape" }
-                val hi = Character.digit(s[i + 1], 16)
-                val lo = Character.digit(s[i + 2], 16)
+        while (i < src.size) {
+            val b = src[i]
+            if (b == '%'.code.toByte()) {
+                require(i + 2 < src.size) { "bad escape" }
+                val hi = Character.digit(src[i + 1].toInt().toChar(), 16)
+                val lo = Character.digit(src[i + 2].toInt().toChar(), 16)
                 require(hi >= 0 && lo >= 0) { "bad escape" }
-                out.write(hi * 16 + lo)
+                out[n++] = (hi * 16 + lo).toByte()
                 i += 3
             } else {
-                val end = if (Character.isHighSurrogate(c) && i + 1 < s.length) i + 2 else i + 1
-                out.write(s.substring(i, end).toByteArray(Charsets.UTF_8))
-                i = end
+                out[n++] = b
+                i++
             }
         }
-        return out.toByteArray()
+        return out.copyOf(n)
     }
 }

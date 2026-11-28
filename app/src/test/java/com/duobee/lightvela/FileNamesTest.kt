@@ -3,6 +3,7 @@ package com.duobee.lightvela
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FileNamesTest {
@@ -49,6 +50,26 @@ class FileNamesTest {
     fun base64PayloadMayBePercentEncoded() {
         val d = FileNames.parseDataUrl("data:text/plain;base64,aGk%3D")!!
         assertEquals("hi", String(d.bytes))
+    }
+
+    @Test
+    fun largeDataUrlsDecodeCorrectlyAndQuickly() {
+        val bytes = ByteArray(8 * 1024 * 1024) { (it * 31 + 7).toByte() }
+        val b64 = "data:application/octet-stream;base64," + java.util.Base64.getEncoder().encodeToString(bytes)
+        var t0 = System.nanoTime()
+        assertArrayEquals(bytes, FileNames.parseDataUrl(b64)!!.bytes)
+        val b64Ms = (System.nanoTime() - t0) / 1_000_000
+
+        val sb = StringBuilder("data:application/octet-stream,")
+        val hex = "0123456789ABCDEF"
+        val small = bytes.copyOf(4 * 1024 * 1024)
+        for (x in small) { val v = x.toInt() and 0xff; sb.append('%').append(hex[v shr 4]).append(hex[v and 15]) }
+        t0 = System.nanoTime()
+        assertArrayEquals(small, FileNames.parseDataUrl(sb.toString())!!.bytes)
+        val pctMs = (System.nanoTime() - t0) / 1_000_000
+        println("dataUrlPerf base64_8MB=${b64Ms}ms percent_4MB=${pctMs}ms")
+        assertTrue("base64 8MB took ${b64Ms}ms", b64Ms < 3000)
+        assertTrue("percent 4MB took ${pctMs}ms", pctMs < 3000)
     }
 
     @Test
