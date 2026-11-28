@@ -19,7 +19,7 @@
 | 上传 | `onShowFileChooser`，按 `accept` 过滤 MIME，支持多选 | `MainActivity.kt` |
 | 下载 | http(s) 走系统 `DownloadManager`（带 Cookie/UA，文件名取 Content-Disposition / URL 猜测，完成后系统通知）；`blob:` / `data:` 由 App 写入系统“下载”目录并发通知 | `Downloads.kt` / `FileNames.kt` |
 | 外链 | 见下方“URL 规则” | `UrlPolicy.kt` |
-| 新窗口 | `onCreateWindow`：捕获新窗口 URL，按 URL 规则在当前 WebView 加载 / 跳浏览器 / 拉起 App | `MainActivity.kt` |
+| 新窗口 | `onCreateWindow`：普通（GET）新窗口捕获 URL 后按 URL 规则在主 WebView 加载 / 跳浏览器 / 拉起 App；POST 表单新窗口由弹窗 WebView 盖在主页面上承载（保留请求体），返回键关闭 | `MainActivity.kt` |
 | 启动页 | 纯色 + 应用名 + “非官方个人客户端”，600 ms，无广告 | `SplashActivity.kt` |
 | 工具栏 | 底部可隐藏：后退、前进、刷新、首页（回对话页，选「官网首页」时回官网）、快捷导航、更多（在浏览器打开、清除缓存、桌面版、隐藏工具栏、设置）；隐藏后右下角小按钮恢复 | `activity_main.xml` |
 | 快捷导航 | 工具栏网格按钮：对话 / 定时任务 / 技能 / 通道 / 应用连接器 / 探索·人设，跳转时沿用当前 LightVela 页面 URL 里的 `bot` 参数（有才带，不写死）；Bot 切换仍用网页自带竖栏 | `QuickNav.kt` |
@@ -70,11 +70,12 @@ export LIGHTVELA_KEY_PASSWORD=...
 - 部分支付、授权页若跳到上述域名以外的站点，会按规则交给系统浏览器打开，在浏览器内完成的登录不会同步回 App。
 - 桌面版 UA 只替换 User-Agent，LightVela 页面是响应式布局，视口宽度不变时仍可能显示移动布局。
 - 通过 JS 刚写入的 Cookie 在下一次 `flush()`（页面加载完成或 App 切后台）前若进程被强杀，可能丢失；正常退出 / 切后台不受影响。
-- 首次 `blob:` / `data:` 下载在 Android 13+ 会请求通知权限；拒绝后文件仍会保存，只是没有完成通知。
+- 首次 `blob:` / `data:` 下载在 Android 13+ 会请求通知权限。文件在权限框出现时就已保存；点「允许」后补发这次的完成通知，点「不允许」（或之前已拒绝）则 toast 提示“文件已保存但不会有完成通知”。http(s) 下载的完成通知由系统 DownloadManager 发出，不受此权限影响。
 - 手机 UA 下官方微信登录页只提供「复制链接，前往微信打开」，没有二维码；想用另一台手机扫码登录，需先在「更多」里打开桌面版 UA，登录后再关掉。
 - 手机宽度（412dp）下站点自己切到移动布局：聊天输入框显示添加附件、模型选择、语音输入、打电话给 Bot、修改 Bot 声音、发送 6 个控件，「指令」「云电脑」按钮和「打开预览面板」入口未出现（指令可在输入框输入 `/` 使用）；技能页「已安装」页签不显示数量。页面无横向溢出。
 - 快捷导航只沿用当前 URL 已有的 `bot` 参数；站点直接打开 `/agents/chat/` 时 URL 不带 bot（用默认 Bot），此时快捷入口也不带。
 - 网页桌面端是三列布局（Bot 竖栏 + 导航栏 + 聊天列），壳不注入 CSS/JS 改站点布局，手机窄屏下的排版、右侧预览面板（桌面约 615px 宽）与代码块/长链接表现以站点自身响应式为准；页面缩放保持站点默认（宽视口 + 双指缩放）。
 - 国际版 lightvela.ai 的聊天页等路径假定与国内版相同（`/agents/chat/` 等），未用国际版账号核实。
-- 「上次退出时的页面」只记录 lightvela.com / lightvela.ai 页面，存于本机 SharedPreferences，清除应用数据即清空。
+- POST 表单打开的新窗口（`target=_blank` 表单、`window.open` 后提交表单，常见于第三方授权 / 支付回传）由一个临时弹窗 WebView 承载以保住请求体。这个弹窗页不走外链规则（POST 无法转交系统浏览器），没有下拉刷新、进度条和错误页，不处理文件选择和麦克风请求；工具栏按钮仍作用于主页面，返回键或主页面发生跳转时弹窗关闭。弹窗里之后的普通链接 / 302 跳转回到主 WebView。LightVela 自身登录流程未观察到此类 POST 弹窗，仅用测试表单验证。
+- 「上次退出时的页面」在 App 切后台 / 退出时记录； lightvela.com / lightvela.ai 页面，存于本机 SharedPreferences，清除应用数据即清空。
 - 网页内容、登录方式与可用性完全取决于 LightVela 官方网站，官方改版可能影响壳的个别适配（如下拉刷新的滚动检测）。

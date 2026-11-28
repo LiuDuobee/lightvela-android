@@ -17,6 +17,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
 import android.webkit.PermissionRequest
@@ -308,6 +309,10 @@ class MainActivity : AppCompatActivity() {
     private fun setupBack() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (hostedPopup != null) {
+                    closeHostedPopup()
+                    return
+                }
                 val now = SystemClock.elapsedRealtime()
                 when (BackPolicy.decide(webView.canGoBack(), lastBackPressAt, now)) {
                     BackPolicy.Action.GO_BACK -> {
@@ -366,6 +371,25 @@ class MainActivity : AppCompatActivity() {
             UrlPolicy.Decision.Block -> true
         }
 
+    /** 正在承载 POST 响应的弹窗 WebView（盖在主页面上），返回键或 window.close() 关闭。 */
+    private var hostedPopup: WebView? = null
+
+    private fun showHostedPopup(popup: WebView) {
+        if (hostedPopup === popup) return
+        closeHostedPopup()
+        hostedPopup = popup
+        (swipe.parent as ViewGroup).addView(
+            popup, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+        )
+    }
+
+    private fun closeHostedPopup() {
+        val popup = hostedPopup ?: return
+        hostedPopup = null
+        (popup.parent as? ViewGroup)?.removeView(popup)
+        mainHandler.post { popup.destroy() }
+    }
+
     private fun loadFromPopup(url: String) {
         if (!handleNavigation(url, true)) webView.loadUrl(url)
     }
@@ -375,6 +399,8 @@ class MainActivity : AppCompatActivity() {
             handleNavigation(request.url.toString(), request.isForMainFrame)
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            // 主页面开始新的跳转（工具栏首页/快捷导航等）时，收起仍盖在上面的 POST 弹窗
+            closeHostedPopup()
             mainFrameFailed = false
             failedUrl = null
             innerScrollAtTop = true
@@ -462,25 +488,50 @@ class MainActivity : AppCompatActivity() {
 
         /** 新窗口（window.open / target=_blank / OAuth 弹窗）：取到目标 URL 后在当前 WebView 加载。 */
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+            closeHostedPopup()
             val popup = WebView(this@MainActivity)
+            popup.settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                loadWithOverviewMode = true
+                useWideViewPort = true
+                allowFileAccess = false
+                allowContentAccess = false
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                userAgentString = webView.settings.userAgentString
+            }
+            CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true)
             var handled = false
+            // 普通（GET）跳转：交回主 WebView 按统一规则处理，弹窗随即释放
             fun take(v: WebView, url: String?): Boolean {
                 if (handled || url.isNullOrEmpty() || url == "about:blank") return false
                 handled = true
                 v.stopLoading()
                 loadFromPopup(url)
-                // 弹窗 WebView 从未挂到窗口上，View.post 不会执行，用主线程 Handler 释放
-                mainHandler.post { v.destroy() }
+                if (hostedPopup === v) closeHostedPopup()
+                // 弹窗 WebView 可能从未挂到窗口上，View.post 不会执行，用主线程 Handler 释放
+                else mainHandler.post { v.destroy() }
                 return true
             }
             popup.webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean =
                     take(v, request.url.toString()) || handled
 
+                // POST 表单（target=_blank / window.open 后提交）不会经过 shouldOverrideUrlLoading，
+                // 这里只能拿到 URL，拿不到请求体；若转给主 WebView 只能用 GET 重发，表单字段会丢。
+                // 所以这种情况不转发，直接把弹窗 WebView 盖在主页面上承载这次 POST 的响应；
+                // 之后页面里的普通跳转（含 POST 后的 302）仍走 shouldOverrideUrlLoading 回到主 WebView。
                 override fun onPageStarted(v: WebView, url: String?, favicon: Bitmap?) {
-                    take(v, url)
+                    if (handled || url.isNullOrEmpty() || url == "about:blank") return
+                    showHostedPopup(v)
                 }
             }
+            popup.webChromeClient = object : WebChromeClient() {
+                override fun onCloseWindow(window: WebView) {
+                    if (hostedPopup === window) closeHostedPopup()
+                }
+            }
+            popup.setDownloadListener { url, ua, cd, mime, _ -> onDownload(url, ua, cd, mime) }
             val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
             transport.webView = popup
             resultMsg.sendToTarget()
@@ -608,6 +659,7 @@ class MainActivity : AppCompatActivity() {
         pendingMediaRequest = null
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
+        closeHostedPopup()
         if (!webViewGone) {
             swipe.removeView(webView)
             webView.destroy()
