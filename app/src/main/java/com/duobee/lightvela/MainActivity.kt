@@ -398,8 +398,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private inner class ShellWebViewClient : WebViewClient() {
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-            handleNavigation(request.url.toString(), request.isForMainFrame)
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            // 服务器跳转（如 POST 后 303 回同一地址）不会再经过 shouldInterceptRequest，在这里记下跳转后的方法
+            if (request.isForMainFrame && request.isRedirect) mainFrameMethods.record(request.url.toString(), request.method)
+            return handleNavigation(request.url.toString(), request.isForMainFrame)
+        }
 
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             if (request.isForMainFrame) mainFrameMethods.record(request.url.toString(), request.method)

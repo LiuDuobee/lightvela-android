@@ -77,6 +77,6 @@ export LIGHTVELA_KEY_PASSWORD=...
 - 网页桌面端是三列布局（Bot 竖栏 + 导航栏 + 聊天列），壳不注入 CSS/JS 改站点布局，手机窄屏下的排版、右侧预览面板（桌面约 615px 宽）与代码块/长链接表现以站点自身响应式为准；页面缩放保持站点默认（宽视口 + 双指缩放）。
 - 国际版 lightvela.ai 的聊天页等路径假定与国内版相同（`/agents/chat/` 等），未用国际版账号核实。
 - POST 表单打开的新窗口（`target=_blank` 表单、`window.open` 后提交表单，常见于第三方授权 / 支付回传）由一个临时弹窗 WebView 承载以保住请求体。这个弹窗页不走外链规则（POST 无法转交系统浏览器），没有下拉刷新、进度条和错误页，不处理文件选择和麦克风请求（`blob:` / `data:` 下载可用，`blob:` 仅限 LightVela 域名页面）；工具栏按钮仍作用于主页面，返回键或主页面发生跳转时弹窗关闭。弹窗里之后的普通链接 / 302 跳转回到主 WebView。LightVela 自身登录流程未观察到此类 POST 弹窗，仅用测试表单验证。
-- 表单 POST 的响应如果是附件下载（无论在主页面还是弹窗），WebView 只把 URL 交给下载回调，系统 DownloadManager 只能用 GET 重新请求，不带表单字段；只接受 POST 的下载接口因此下不到文件。这是 Android WebView `DownloadListener` 的限制，壳拿不到请求体也拿不到响应内容。壳会在 `shouldInterceptRequest` 里记下主框架请求的方法，下载地址是 POST 出来的就弹框说明，由用户选择取消或「仍用 GET 下载」，不再悄悄改成 GET。POST 后 302 跳到下载地址的情况是普通 GET 下载，不弹框。
+- 表单 POST 的响应如果是附件下载（无论在主页面还是弹窗），WebView 只把 URL 交给下载回调，系统 DownloadManager 只能用 GET 重新请求，不带表单字段；只接受 POST 的下载接口因此下不到文件。这是 Android WebView `DownloadListener` 的限制，壳拿不到请求体也拿不到响应内容。壳会在 `shouldInterceptRequest` 里记下主框架请求的方法，下载地址是 POST 出来的就弹框说明，由用户选择取消或「仍用 GET 下载」，不再悄悄改成 GET。POST 后 302/303 跳到下载地址（包括跳回同一地址）时，`shouldOverrideUrlLoading` 会把跳转后的 GET 记下来，按普通下载处理，不弹框。
 - 「上次退出时的页面」在 App 切后台 / 退出时记录； lightvela.com / lightvela.ai 页面，存于本机 SharedPreferences，清除应用数据即清空。
 - 网页内容、登录方式与可用性完全取决于 LightVela 官方网站，官方改版可能影响壳的个别适配（如下拉刷新的滚动检测）。
