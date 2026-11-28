@@ -37,14 +37,37 @@ object FileNames {
         val mime = parts.firstOrNull()?.trim()?.ifEmpty { null } ?: "text/plain"
         val isBase64 = parts.drop(1).any { it.trim().equals("base64", ignoreCase = true) }
         return try {
+            val raw = percentDecode(payload)
             val bytes = if (isBase64) {
-                Base64.getDecoder().decode(payload.filterNot { it.isWhitespace() })
+                Base64.getDecoder().decode(String(raw, Charsets.US_ASCII).filterNot { it.isWhitespace() })
             } else {
-                java.net.URLDecoder.decode(payload.replace("+", "%2B"), "UTF-8").toByteArray(Charsets.UTF_8)
+                raw
             }
             DataUrl(mime.lowercase(), bytes)
         } catch (e: IllegalArgumentException) {
             null
         }
+    }
+
+    /** `%XX` 直接还原为原始字节（不经 UTF-8 中转，二进制内容不损坏），其余字符按 UTF-8 编码；`+` 保持原样。 */
+    private fun percentDecode(s: String): ByteArray {
+        val out = java.io.ByteArrayOutputStream(s.length)
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '%') {
+                require(i + 2 < s.length) { "bad escape" }
+                val hi = Character.digit(s[i + 1], 16)
+                val lo = Character.digit(s[i + 2], 16)
+                require(hi >= 0 && lo >= 0) { "bad escape" }
+                out.write(hi * 16 + lo)
+                i += 3
+            } else {
+                val end = if (Character.isHighSurrogate(c) && i + 1 < s.length) i + 2 else i + 1
+                out.write(s.substring(i, end).toByteArray(Charsets.UTF_8))
+                i = end
+            }
+        }
+        return out.toByteArray()
     }
 }

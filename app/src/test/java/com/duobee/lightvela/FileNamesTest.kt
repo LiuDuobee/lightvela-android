@@ -38,7 +38,23 @@ class FileNamesTest {
     }
 
     @Test
+    fun percentEncodedBinaryKeepsRawBytes() {
+        val d = FileNames.parseDataUrl("data:application/octet-stream,%FF%00%80a%E4%BD%A0")!!
+        assertArrayEquals(byteArrayOf(-1, 0, -128, 'a'.code.toByte(), -28, -67, -96), d.bytes)
+        assertEquals("1+1", String(FileNames.parseDataUrl("data:,1+1")!!.bytes))
+        assertEquals("你", String(FileNames.parseDataUrl("data:,你")!!.bytes))
+    }
+
+    @Test
+    fun base64PayloadMayBePercentEncoded() {
+        val d = FileNames.parseDataUrl("data:text/plain;base64,aGk%3D")!!
+        assertEquals("hi", String(d.bytes))
+    }
+
+    @Test
     fun rejectsMalformedDataUrl() {
+        assertNull(FileNames.parseDataUrl("data:,bad%G1"))
+        assertNull(FileNames.parseDataUrl("data:,bad%4"))
         assertNull(FileNames.parseDataUrl("https://x"))
         assertNull(FileNames.parseDataUrl("data:image/png;base64"))
         assertNull(FileNames.parseDataUrl("data:image/png;base64,@@@"))
