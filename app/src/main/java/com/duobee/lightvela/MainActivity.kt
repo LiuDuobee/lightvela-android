@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -424,10 +425,20 @@ class MainActivity : AppCompatActivity() {
     private fun parseChooserResult(resultCode: Int, data: Intent?): Array<Uri>? {
         if (resultCode != Activity.RESULT_OK || data == null) return null
         val clip = data.clipData
-        if (clip != null && clip.itemCount > 0) {
-            return Array(clip.itemCount) { clip.getItemAt(it).uri }
+        val uris = if (clip != null && clip.itemCount > 0) {
+            List(clip.itemCount) { clip.getItemAt(it).uri }
+        } else {
+            listOfNotNull(data.data)
         }
-        return data.data?.let { arrayOf(it) }
+        return uris.filter(::isSafeUploadUri).toTypedArray().takeIf { it.isNotEmpty() }
+    }
+
+    /** 只接受其他应用提供的 content:// 文件，防止选择器返回 file:// 或本 App 私有文件被上传给网页。 */
+    private fun isSafeUploadUri(uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
+        val authority = uri.authority ?: return false
+        val provider = packageManager.resolveContentProvider(authority, 0) ?: return false
+        return provider.packageName != packageName
     }
 
     private fun onDownload(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
