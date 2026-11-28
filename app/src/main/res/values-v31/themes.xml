@@ -11,6 +11,6 @@
     <style name="Theme.LightVela.Splash">
         <item name="android:windowBackground">@color/brand</item>
         <item name="android:windowSplashScreenBackground">@color/brand</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
     </style>
 </resources>
