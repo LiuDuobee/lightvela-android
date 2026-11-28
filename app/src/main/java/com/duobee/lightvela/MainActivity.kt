@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     private var webViewGone = false
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var lastLightVelaUrl: String? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingDownload: (() -> Unit)? = null
 
@@ -391,7 +392,7 @@ class MainActivity : AppCompatActivity() {
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             updateNavButtons()
-            url?.takeIf(QuickNav::isLightVelaUrl)?.let { prefs.lastUrl = it }
+            url?.takeIf(QuickNav::isLightVelaUrl)?.let { lastLightVelaUrl = it }
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -573,6 +574,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         CookieManager.getInstance().flush()
+        // 「上次退出时的页面」只在离开 App 时落盘：当前页是 LightVela 就记当前页，
+        // 否则（如停在 QQ 授权页）记本次会话里最后看到的 LightVela 页
+        (webView.url?.takeIf(QuickNav::isLightVelaUrl) ?: lastLightVelaUrl)?.let { prefs.lastUrl = it }
         if (!webViewGone) webView.onPause()
         super.onPause()
     }
