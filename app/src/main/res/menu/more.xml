@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/action_open_browser" android:title="@string/open_in_browser" />
+    <item android:id="@+id/action_clear_cache" android:title="@string/clear_cache" />
+    <item android:id="@+id/action_desktop" android:checkable="true" android:title="@string/desktop_mode" />
+    <item android:id="@+id/action_hide_toolbar" android:title="@string/hide_toolbar" />
+    <item android:id="@+id/action_settings" android:title="@string/settings" />
+</menu>
