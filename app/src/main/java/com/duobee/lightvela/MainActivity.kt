@@ -525,6 +525,15 @@ class MainActivity : AppCompatActivity() {
                     if (handled || url.isNullOrEmpty() || url == "about:blank") return
                     showHostedPopup(v)
                 }
+
+                // 弹窗的渲染进程崩溃/被回收：只丢弃弹窗，不处理的话系统会杀掉整个 App
+                override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    handled = true
+                    if (hostedPopup === v) hostedPopup = null
+                    (v.parent as? ViewGroup)?.removeView(v)
+                    v.destroy()
+                    return true
+                }
             }
             popup.webChromeClient = object : WebChromeClient() {
                 override fun onCloseWindow(window: WebView) {
