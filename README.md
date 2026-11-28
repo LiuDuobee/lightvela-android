@@ -10,7 +10,7 @@
 
 | 模块 | 说明 | 代码 |
 | --- | --- | --- |
-| 主 WebView | 默认 `https://lightvela.com/`；JS / DOM Storage / Cookie / 第三方 Cookie 开启，Cookie 在页面加载完成与 App 切后台时 `flush()` 持久化；默认移动端 UA；顶部细进度条；主框架加载失败显示错误码 + 重试 | `MainActivity.kt` |
+| 主 WebView | 默认直达聊天页 `https://lightvela.com/agents/chat/`（未登录由站点自己跳登录）；JS / DOM Storage / Cookie / 第三方 Cookie 开启，Cookie 在页面加载完成与 App 切后台时 `flush()` 持久化；默认移动端 UA；顶部细进度条；主框架加载失败显示错误码 + 重试 | `MainActivity.kt` |
 | 桌面版 UA | 设置页 / 更多菜单开关，切换后 reload（只替换 UA，页面是否切换为桌面布局取决于站点） | `UserAgents.kt` |
 | 返回键 | WebView 可后退 → 后退；否则 2 秒内再按一次退出（首次提示“再按一次退出”） | `BackPolicy.kt` |
 | 下拉刷新 | `SwipeRefreshLayout`；页面内部滚动容器未在顶部时不触发 | `MainActivity.kt` / `WebBridge.kt` |
@@ -21,10 +21,12 @@
 | 外链 | 见下方“URL 规则” | `UrlPolicy.kt` |
 | 新窗口 | `onCreateWindow`：捕获新窗口 URL，按 URL 规则在当前 WebView 加载 / 跳浏览器 / 拉起 App | `MainActivity.kt` |
 | 启动页 | 纯色 + 应用名 + “非官方个人客户端”，600 ms，无广告 | `SplashActivity.kt` |
-| 工具栏 | 底部可隐藏：后退、前进、刷新、首页、更多（在浏览器打开、清除缓存、桌面版、隐藏工具栏、设置）；隐藏后右下角小按钮恢复 | `activity_main.xml` |
+| 工具栏 | 底部可隐藏：后退、前进、刷新、首页（回对话页，选「官网首页」时回官网）、快捷导航、更多（在浏览器打开、清除缓存、桌面版、隐藏工具栏、设置）；隐藏后右下角小按钮恢复 | `activity_main.xml` |
+| 快捷导航 | 工具栏网格按钮：对话 / 定时任务 / 技能 / 通道 / 应用连接器 / 探索·人设，跳转时沿用当前 LightVela 页面 URL 里的 `bot` 参数（有才带，不写死）；Bot 切换仍用网页自带竖栏 | `QuickNav.kt` |
+| 语音 / 麦克风 | `onPermissionRequest`：仅 lightvela.com / lightvela.ai 页面的麦克风（及摄像头）请求；已有安卓权限直接 grant，没有则首次用到时才弹系统权限框，拒绝则 deny 并 toast；`mediaPlaybackRequiresUserGesture=false` 保证 Bot 语音能自动播放。摄像头权限只在网页请求视频时申请 | `MediaPermissions.kt` / `MainActivity.kt` |
 | 深色模式 | 壳跟随系统 DayNight；不对网页强制反色，以页面自身样式为准 | `themes.xml` |
 | 横竖屏 | `configChanges` 处理旋转不重建；其他重建场景 `saveState/restoreState` | `AndroidManifest.xml` |
-| 设置页 | 首页国内版 / 国际版（返回主页即生效）、桌面版 UA、清除 Cookie（提示需重新登录）、清除缓存、版本号与非官方声明 | `SettingsActivity.kt` |
+| 设置页 | 站点国内版 / 国际版（返回主页即生效）、启动页（聊天页默认 / 官网首页 / 上次退出时的页面，下次启动生效）、桌面版 UA、清除 Cookie（提示需重新登录）、清除缓存、版本号与非官方声明 | `SettingsActivity.kt` |
 
 图标为 Material 图标与自绘几何图形，未使用 LightVela 官方 Logo 素材。
 
@@ -69,4 +71,7 @@ export LIGHTVELA_KEY_PASSWORD=...
 - 桌面版 UA 只替换 User-Agent，LightVela 页面是响应式布局，视口宽度不变时仍可能显示移动布局。
 - 通过 JS 刚写入的 Cookie 在下一次 `flush()`（页面加载完成或 App 切后台）前若进程被强杀，可能丢失；正常退出 / 切后台不受影响。
 - 首次 `blob:` / `data:` 下载在 Android 13+ 会请求通知权限；拒绝后文件仍会保存，只是没有完成通知。
+- 网页桌面端是三列布局（Bot 竖栏 + 导航栏 + 聊天列），壳不注入 CSS/JS 改站点布局，手机窄屏下的排版、右侧预览面板（桌面约 615px 宽）与代码块/长链接表现以站点自身响应式为准；页面缩放保持站点默认（宽视口 + 双指缩放）。
+- 国际版 lightvela.ai 的聊天页等路径假定与国内版相同（`/agents/chat/` 等），未用国际版账号核实。
+- 「上次退出时的页面」只记录 lightvela.com / lightvela.ai 页面，存于本机 SharedPreferences，清除应用数据即清空。
 - 网页内容、登录方式与可用性完全取决于 LightVela 官方网站，官方改版可能影响壳的个别适配（如下拉刷新的滚动检测）。
