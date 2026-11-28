@@ -391,6 +391,7 @@ class MainActivity : AppCompatActivity() {
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             updateNavButtons()
+            url?.takeIf(QuickNav::isLightVelaUrl)?.let { prefs.lastUrl = it }
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -572,7 +573,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         CookieManager.getInstance().flush()
-        webView.url?.takeIf(QuickNav::isLightVelaUrl)?.let { prefs.lastUrl = it }
         if (!webViewGone) webView.onPause()
         super.onPause()
     }
