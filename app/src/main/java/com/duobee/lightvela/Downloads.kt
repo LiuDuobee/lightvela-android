@@ -109,7 +109,10 @@ class Downloads(private val context: Context) {
     fun dropPendingNotifications() = pendingNotifications.clear()
 
     private fun notifyDone(name: String, uri: Uri, mime: String) {
-        if (!canNotify()) {
+        // 权限检查写在这里而不是复用 canNotify()，lint 的 MissingPermission 才能识别
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
             pendingNotifications += Done(name, uri, mime)
             return
         }
