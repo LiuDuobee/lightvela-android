@@ -38,6 +38,9 @@
     <string name="download_saved">已保存到“下载”：%1$s</string>
     <string name="download_done">下载完成</string>
     <string name="download_failed">下载失败</string>
+    <string name="post_download_title">这是表单提交返回的文件</string>
+    <string name="post_download_message">这个文件是提交表单（POST）后直接返回的。系统下载器只能用 GET 重新请求这个地址，不会带上表单内容，所以可能下载失败或拿到错误的文件。\n\n%1$s</string>
+    <string name="post_download_try_get">仍用 GET 下载</string>
     <string name="blob_unsupported">当前页面不支持此类下载，可尝试“在浏览器打开”</string>
     <string name="storage_denied">未授予存储权限，无法保存文件</string>
 
