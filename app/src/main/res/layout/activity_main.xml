@@ -33,17 +33,24 @@
             app:trackColor="@android:color/transparent"
             app:trackThickness="3dp" />
 
-        <LinearLayout
+        <!-- 窗口矮（横屏 / 分屏）时可以滚动到「重试」 -->
+        <ScrollView
             android:id="@+id/error_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?android:colorBackground"
             android:clickable="true"
+            android:fillViewport="true"
             android:focusable="true"
+            android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/error_content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="@dimen/space_24"
-            android:visibility="gone">
+            android:padding="@dimen/space_24">
 
             <ImageView
                 android:layout_width="@dimen/avatar_size"
@@ -76,6 +83,7 @@
                 android:layout_marginTop="@dimen/space_24"
                 android:text="@string/retry" />
         </LinearLayout>
+        </ScrollView>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/show_toolbar"

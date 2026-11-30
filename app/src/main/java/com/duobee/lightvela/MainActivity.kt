@@ -424,7 +424,7 @@ class MainActivity : AppCompatActivity() {
             mainFrameFailed = true
             failedUrl = request.url.toString()
             errorDetail.text = getString(R.string.error_detail, error.description ?: "", error.errorCode, failedUrl)
-            if (!errorView.isVisible) Motion.stagger((errorView as ViewGroup).children.map { listOf(it) }.toList())
+            if (!errorView.isVisible) Motion.stagger(findViewById<ViewGroup>(R.id.error_content).children.map { listOf(it) }.toList())
             errorView.isVisible = true
             swipe.isRefreshing = false
         }
