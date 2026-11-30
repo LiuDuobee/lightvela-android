@@ -74,6 +74,7 @@
     <string name="update_later">以后再说</string>
     <string name="update_downloading">正在下载 %1$s</string>
     <string name="update_progress">%1$d%%（%2$s / %3$s MB）</string>
+    <string name="update_cancel">取消</string>
     <string name="update_cancelled">已取消下载</string>
     <string name="update_download_failed">下载失败，请稍后重试</string>
     <string name="update_bad_size">安装包大小与发布信息不一致，已删除</string>

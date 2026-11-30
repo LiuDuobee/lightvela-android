@@ -44,6 +44,8 @@ class Updater(private val activity: ComponentActivity) {
 
     /** 启动时的自动检查：6 小时内查过就不查；失败不提示；用户选过「以后再说」的版本不弹。 */
     fun autoCheck() {
+        // 上次下载留下的安装包（已装完或没装）不再有用
+        io.execute { File(activity.cacheDir, "updates").listFiles()?.forEach { it.delete() } }
         if (UpdateLogic.shouldAutoCheck(prefs.lastUpdateCheck, System.currentTimeMillis())) check(manual = false)
     }
 
@@ -117,7 +119,7 @@ class Updater(private val activity: ComponentActivity) {
             .setTitle(activity.getString(R.string.update_downloading, release.tag.trimStart('v', 'V')))
             .setView(view)
             .setCancelable(false)
-            .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled.set(true) }
+            .setNegativeButton(R.string.update_cancel) { _, _ -> cancelled.set(true) }
             .show()
 
         val target = File(File(activity.cacheDir, "updates").apply { mkdirs() }, UpdateLogic.APK_NAME)
@@ -130,10 +132,11 @@ class Updater(private val activity: ComponentActivity) {
                         text.text = activity.getString(R.string.update_progress, pct, mb(done), mb(release.apkSize))
                     }
                 }
+                val mismatch = UpdateLogic.verify(release, target.length(), sha)
                 when {
                     cancelled.get() -> R.string.update_cancelled
-                    UpdateLogic.verify(release, target.length(), sha) == "size" -> R.string.update_bad_size
-                    UpdateLogic.verify(release, target.length(), sha) != null -> R.string.update_bad_hash
+                    mismatch == "size" -> R.string.update_bad_size
+                    mismatch != null -> R.string.update_bad_hash
                     !isOurPackage(target) -> R.string.update_bad_package
                     else -> null
                 }
@@ -218,7 +221,7 @@ class Updater(private val activity: ComponentActivity) {
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
                 )
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.update_cancel, null)
             .show()
     }
 
