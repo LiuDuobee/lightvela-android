@@ -28,7 +28,7 @@
 | 横竖屏 | `configChanges` 处理旋转不重建；其他重建场景 `saveState/restoreState` | `AndroidManifest.xml` |
 | 设置页 | 站点国内版 / 国际版（返回主页即生效）、启动页（聊天页默认 / 官网首页 / 上次退出时的页面，下次启动生效）、桌面版 UA、清除 Cookie（提示需重新登录）、清除缓存、版本号与非官方声明 | `SettingsActivity.kt` |
 
-启动图标使用 LightVela 官方图标，素材取自 `https://lightvela.com/lightvela-icon.svg`（矢量，画板 184×184），按 adaptive icon 拆成前景 / 背景两层，各密度 PNG 由该 SVG 渲染得到；主题图标的单色层取自同一 SVG 的轮廓路径。图标版权归 LightVela 官方所有，本 App 仍是非官方客户端。工具栏图标为 Material 图标。
+启动图标使用 LightVela 官方图标，素材取自 `https://lightvela.com/lightvela-icon.svg`（矢量，画板 184×184），按 adaptive icon 拆成前景 / 背景两层，各密度 PNG 由该 SVG 渲染得到；主题图标的单色层取自同一 SVG 的轮廓路径。图标版权归 LightVela 官方所有，本 App 仍是非官方客户端。壳内图标为统一规格的线性图标（24dp 画板、2dp 线宽、圆头圆角），路径取自 Lucide（ISC License）。
 
 ### URL 规则（`UrlPolicy`）
 
