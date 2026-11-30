@@ -38,6 +38,19 @@
 4. **WebView 自行处理**：`about:`、`data:`、`blob:`、`javascript:`。
 5. **阻止**：`file:`、`content:`、`chrome:`、`view-source:` 等本地 scheme 及无法解析的 URL。
 
+## 应用内更新
+
+- **数据源**：只读本仓库的 `https://api.github.com/repos/LiuDuobee/lightvela-android/releases/latest`，不带任何 Token。
+- **检查时机**：冷启动自动查一次，距上次成功检查不足 6 小时不查；设置页「检查更新」可手动查。自动检查失败不提示，手动检查失败有提示。
+- **版本比较**：`tag_name` 去掉 `v` 后按语义版本比较；解析不了的 tag、draft、prerelease 一律不当作新版。
+- **安装包**：只认名为 `app-release.apk` 的资产，且地址必须是本仓库的 `https://github.com/LiuDuobee/lightvela-android/releases/download/...`。下载过程中的每一次跳转都必须是 https 的 `github.com`、`api.github.com` 或 `*.githubusercontent.com`。
+- **下载**：只有点了「立即更新」才下载，带进度、可取消，文件放在 App 缓存目录。
+- **校验**：大小必须等于资产 `size`；Release 说明里写了 `SHA-256`（或 API 返回了资产 `digest`）就校验哈希；包名必须是 `com.duobee.lightvela`。任何一项不过就删文件并提示。
+- **安装**：通过 `FileProvider` 把文件交给系统安装器，由用户在系统确认页点安装。没开「允许安装未知应用」时，到这一步才引导去系统设置。
+- **以后再说**：同一版本不再自动弹框，手动检查仍会提示。
+
+发版时在 Release 说明里保留一行 `SHA-256` 加 64 位十六进制值（之前的 Release 表格格式即可），App 就会校验哈希；「证书 SHA-256」那一行不会被当成安装包哈希。
+
 ## 构建
 
 需要 JDK 17+、Android SDK（platform 35、build-tools）。在 `local.properties` 写 `sdk.dir=...` 或设置 `ANDROID_HOME`。
@@ -80,3 +93,5 @@ export LIGHTVELA_KEY_PASSWORD=...
 - 表单 POST 的响应如果是附件下载（无论在主页面还是弹窗），WebView 只把 URL 交给下载回调，系统 DownloadManager 会用 GET 重新请求，不带表单字段；只接受 POST 的下载接口因此下不到文件。这是 Android WebView `DownloadListener` 的限制，壳不拦截请求体，未处理。
 - 「上次退出时的页面」在 App 切后台 / 退出时记录； lightvela.com / lightvela.ai 页面，存于本机 SharedPreferences，清除应用数据即清空。
 - 网页内容、登录方式与可用性完全取决于 LightVela 官方网站，官方改版可能影响壳的个别适配（如下拉刷新的滚动检测）。
+- **应用内更新要求仓库公开**：仓库是 private 时，不带 Token 的 `releases/latest` 请求返回 404，App 查不到更新（自动检查静默，手动检查提示失败）。App 不内置 Token。
+- **应用内更新依赖签名一致**：release 包目前是 debug 签名，新旧包必须用同一个 debug keystore 构建，否则系统安装器会拒绝覆盖安装。
