@@ -20,8 +20,8 @@ android {
         applicationId = "com.duobee.lightvela"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -69,4 +69,6 @@ dependencies {
     implementation(libs.material)
 
     testImplementation(libs.junit)
+    // android.jar 里的 org.json 在 JVM 单测里是空桩，单测用同接口的参考实现
+    testImplementation(libs.json)
 }

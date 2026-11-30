@@ -97,6 +97,11 @@
             <TextView style="@style/SettingsHeader" android:text="@string/settings_about" />
 
             <TextView
+                android:id="@+id/btn_check_update"
+                style="@style/SettingsItem"
+                android:text="@string/update_check" />
+
+            <TextView
                 android:id="@+id/about_version"
                 style="@style/SettingsItem"
                 android:background="@null" />

@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var prefs: Prefs
     private lateinit var launcher: ExternalLauncher
     private lateinit var downloads: Downloads
+    private lateinit var updater: Updater
 
     private lateinit var webView: WebView
     private lateinit var swipe: SwipeRefreshLayout
@@ -111,6 +112,7 @@ class MainActivity : AppCompatActivity() {
         prefs = Prefs(this)
         launcher = ExternalLauncher(this)
         downloads = Downloads(this)
+        updater = Updater(this)
 
         bindViews()
         applySystemBarAppearance()
@@ -123,6 +125,7 @@ class MainActivity : AppCompatActivity() {
             ?.let { saved -> HomeSite.entries.firstOrNull { it.name == saved } }
             ?: prefs.homeSite
         if (!restored) webView.loadUrl(prefs.startUrl())
+        if (savedInstanceState == null) updater.autoCheck()
     }
 
     private fun bindViews() {
@@ -668,6 +671,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        updater.destroy()
         pendingMediaRequest?.deny()
         pendingMediaRequest = null
         filePathCallback?.onReceiveValue(null)
