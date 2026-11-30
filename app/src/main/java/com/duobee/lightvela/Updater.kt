@@ -88,9 +88,15 @@ class Updater(private val activity: ComponentActivity) {
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
             val json = conn.inputStream.use { input ->
-                val bytes = input.readNBytes(MAX_JSON_BYTES + 1)
-                if (bytes.size > MAX_JSON_BYTES) throw IOException("response too large")
-                String(bytes, Charsets.UTF_8)
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    if (out.size() > MAX_JSON_BYTES) throw IOException("response too large")
+                }
+                out.toString("UTF-8")
             }
             return UpdateLogic.parseRelease(json)
         } finally {
