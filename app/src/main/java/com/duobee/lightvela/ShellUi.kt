@@ -9,8 +9,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -73,18 +76,22 @@ class ShellMenu(private val anchor: View) {
         val inflater = LayoutInflater.from(context)
         val list = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            minimumWidth = res.getDimensionPixelSize(R.dimen.menu_min_width)
+        }
+        // 窗口矮（横屏 / 分屏）放不下全部菜单项时可以滚动
+        val card = ScrollView(context).apply {
             setBackgroundResource(R.drawable.bg_card)
             val pad = res.getDimensionPixelSize(R.dimen.space_4)
             setPadding(pad, pad, pad, pad)
-            minimumWidth = res.getDimensionPixelSize(R.dimen.menu_min_width)
             elevation = res.getDimension(R.dimen.space_8)
+            addView(list)
         }
         val gap = res.getDimensionPixelSize(R.dimen.space_8)
         // 外面留 8dp，给阴影留位置
         val frame = LinearLayout(context).apply {
             setPadding(gap, gap, gap, gap)
             clipToPadding = false
-            addView(list)
+            addView(card)
         }
         val popup = PopupWindow(frame, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -105,7 +112,10 @@ class ShellMenu(private val anchor: View) {
         frame.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val at = IntArray(2).also(anchor::getLocationInWindow)
         val x = (at[0] + anchor.width - frame.measuredWidth).coerceAtLeast(0)
-        val y = (at[1] - frame.measuredHeight).coerceAtLeast(0)
+        val top = ViewCompat.getRootWindowInsets(anchor)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        val height = frame.measuredHeight.coerceAtMost(at[1] - top)
+        popup.height = height
+        val y = at[1] - height
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
     }
 }
