@@ -13,11 +13,13 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class SettingsActivity : AppCompatActivity() {
+    private lateinit var updater: Updater
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         val prefs = Prefs(this)
+        updater = Updater(this)
 
         findViewById<MaterialToolbar>(R.id.settings_toolbar).setNavigationOnClickListener { finish() }
 
@@ -54,8 +56,15 @@ class SettingsActivity : AppCompatActivity() {
             toast(getString(R.string.cache_cleared))
         }
 
+        findViewById<TextView>(R.id.btn_check_update).setOnClickListener { updater.manualCheck() }
+
         findViewById<TextView>(R.id.about_version).text =
             getString(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+    }
+
+    override fun onDestroy() {
+        updater.destroy()
+        super.onDestroy()
     }
 
     private fun clearCookies() {

@@ -42,11 +42,23 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_TOOLBAR_HIDDEN, false)
         set(value) = sp.edit().putBoolean(KEY_TOOLBAR_HIDDEN, value).apply()
 
+    /** 上次成功检查更新的时间（毫秒）。 */
+    var lastUpdateCheck: Long
+        get() = sp.getLong(KEY_UPDATE_CHECK, 0)
+        set(value) = sp.edit().putLong(KEY_UPDATE_CHECK, value).apply()
+
+    /** 用户选了「以后再说」的版本 tag，自动检查不再为它弹框。 */
+    var skippedUpdate: String?
+        get() = sp.getString(KEY_UPDATE_SKIPPED, null)
+        set(value) = sp.edit().putString(KEY_UPDATE_SKIPPED, value).apply()
+
     private companion object {
         const val KEY_HOME = "home_site"
         const val KEY_START = "start_page"
         const val KEY_LAST_URL = "last_url"
         const val KEY_DESKTOP_UA = "desktop_ua"
         const val KEY_TOOLBAR_HIDDEN = "toolbar_hidden"
+        const val KEY_UPDATE_CHECK = "update_last_check"
+        const val KEY_UPDATE_SKIPPED = "update_skipped"
     }
 }
