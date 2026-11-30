@@ -4,31 +4,123 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:layout_margin">@dimen/space_4</item>
+        <item name="android:background">@drawable/bg_pressable</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:scaleType">center</item>
-        <item name="tint">@color/bar_icon</item>
+        <item name="tint">@color/bar_icon_tint</item>
     </style>
 
     <style name="SettingsHeader">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingTop">20dp</item>
-        <item name="android:paddingBottom">4dp</item>
+        <item name="android:layout_marginStart">@dimen/space_16</item>
+        <item name="android:layout_marginEnd">@dimen/space_16</item>
+        <item name="android:paddingStart">@dimen/space_16</item>
+        <item name="android:paddingTop">@dimen/space_24</item>
+        <item name="android:paddingBottom">@dimen/space_8</item>
         <item name="android:textColor">@color/brand</item>
         <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
     </style>
 
-    <style name="SettingsItem">
+    <!-- 设置分组卡片：圆角 16 = 行圆角 12 + 内边距 4 -->
+    <style name="SettingsCard">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingEnd">20dp</item>
-        <item name="android:paddingTop">12dp</item>
-        <item name="android:paddingBottom">12dp</item>
+        <item name="android:layout_marginStart">@dimen/space_16</item>
+        <item name="android:layout_marginEnd">@dimen/space_16</item>
+        <item name="android:padding">@dimen/space_4</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="SettingsText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/row_height</item>
+        <item name="android:paddingStart">@dimen/space_12</item>
+        <item name="android:paddingEnd">@dimen/space_12</item>
+        <item name="android:paddingTop">@dimen/space_12</item>
+        <item name="android:paddingBottom">@dimen/space_12</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/text_state</item>
         <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+    </style>
+
+    <style name="SettingsItem" parent="SettingsText">
+        <item name="android:background">@drawable/bg_pressable</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+    </style>
+
+    <style name="SettingsRadio" parent="SettingsItem">
+        <item name="android:paddingStart">@dimen/space_8</item>
+    </style>
+
+    <style name="ShapeInner">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_inner</item>
+    </style>
+
+    <style name="ShapeDialog">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_dialog</item>
+    </style>
+
+    <!-- 头像 / 图标图片：圆角 22%，与官方图标自身的圆角一致，外加 10% 细描边 -->
+    <style name="ShapeAvatar">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">22%</item>
+    </style>
+
+    <style name="Avatar">
+        <item name="android:padding">0.5dp</item>
+        <item name="android:scaleType">centerCrop</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="srcCompat">@drawable/app_icon</item>
+        <item name="shapeAppearance">@style/ShapeAvatar</item>
+        <item name="strokeColor">@color/hairline</item>
+        <item name="strokeWidth">@dimen/stroke_hairline</item>
+    </style>
+
+    <style name="ShellButton" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/space_24</item>
+        <item name="android:paddingEnd">@dimen/space_24</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+        <item name="shapeAppearance">@style/ShapeInner</item>
+    </style>
+
+    <style name="ShellButton.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/space_16</item>
+        <item name="android:paddingEnd">@dimen/space_16</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+        <item name="shapeAppearance">@style/ShapeInner</item>
+    </style>
+
+    <style name="ShellFab" parent="Widget.Material3.FloatingActionButton.Surface">
+        <item name="shapeAppearanceOverlay">@style/ShapeInner</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="tint">@color/brand</item>
+    </style>
+
+    <!-- 对话框：圆角 28 = 内容区 / 按钮圆角 12 + 内边距 16 -->
+    <style name="ShellDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/ShellDialogStyle</item>
+    </style>
+
+    <style name="ShellDialogStyle" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeDialog</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="backgroundTint">@color/surface</item>
+    </style>
+
+    <style name="ShellMenuAnim">
+        <item name="android:windowEnterAnimation">@anim/menu_in</item>
+        <item name="android:windowExitAnimation">@anim/menu_out</item>
     </style>
 </resources>

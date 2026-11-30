@@ -1,14 +1,19 @@
 package com.duobee.lightvela
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.children
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
 
@@ -18,10 +23,19 @@ class SettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+        // 状态栏图标随深浅色切换，浅色背景上不再是白图标
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
         val prefs = Prefs(this)
         updater = Updater(this)
 
-        findViewById<MaterialToolbar>(R.id.settings_toolbar).setNavigationOnClickListener { finish() }
+        val toolbar = findViewById<MaterialToolbar>(R.id.settings_toolbar)
+        toolbar.setNavigationOnClickListener { finish() }
+        toolbar.children.filterIsInstance<ImageButton>().forEach(Motion::pressable)
+        if (savedInstanceState == null) Motion.stagger(sections(findViewById(R.id.settings_list)))
 
         val group = findViewById<RadioGroup>(R.id.home_group)
         group.check(if (prefs.homeSite == HomeSite.CN) R.id.home_cn else R.id.home_intl)
@@ -43,12 +57,14 @@ class SettingsActivity : AppCompatActivity() {
         desktop.setOnCheckedChangeListener { _, checked -> prefs.desktopUa = checked }
 
         findViewById<TextView>(R.id.btn_clear_cookies).setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.clear_cookies)
-                .setMessage(R.string.clear_cookies_confirm)
-                .setPositiveButton(R.string.clear) { _, _ -> clearCookies() }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+            ShellDialog.show(
+                this,
+                title = getString(R.string.clear_cookies),
+                message = getString(R.string.clear_cookies_confirm),
+                positive = getString(R.string.clear),
+                onPositive = ::clearCookies,
+                negative = getString(android.R.string.cancel),
+            )
         }
         findViewById<TextView>(R.id.btn_clear_cache).setOnClickListener {
             // WebView 缓存是应用级的，用临时实例清除即可
@@ -66,6 +82,9 @@ class SettingsActivity : AppCompatActivity() {
         updater.destroy()
         super.onDestroy()
     }
+
+    /** 列表按「标题 + 卡片」分组，一组算一项。 */
+    private fun sections(list: ViewGroup): List<List<View>> = list.children.toList().chunked(2)
 
     private fun clearCookies() {
         WebStorage.getInstance().deleteAllData()

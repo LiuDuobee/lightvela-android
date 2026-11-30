@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 间距只用这 5 档 -->
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+
+    <!-- 嵌套圆角：外层 = 内层 + 两者间距 -->
+    <dimen name="radius_inner">12dp</dimen>
+    <!-- 卡片 / 菜单：12 + 4 -->
+    <dimen name="radius_card">16dp</dimen>
+    <!-- 对话框：12 + 16 -->
+    <dimen name="radius_dialog">28dp</dimen>
+    <dimen name="radius_track">4dp</dimen>
+
+    <dimen name="stroke_hairline">1dp</dimen>
+    <dimen name="stroke_focus">2dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="row_height">56dp</dimen>
+    <dimen name="bar_height">56dp</dimen>
+    <dimen name="avatar_size">48dp</dimen>
+    <dimen name="avatar_large">96dp</dimen>
+    <dimen name="menu_min_width">176dp</dimen>
+    <dimen name="track_height">8dp</dimen>
+</resources>
