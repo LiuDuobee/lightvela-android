@@ -94,4 +94,5 @@ export LIGHTVELA_KEY_PASSWORD=...
 - 「上次退出时的页面」在 App 切后台 / 退出时记录； lightvela.com / lightvela.ai 页面，存于本机 SharedPreferences，清除应用数据即清空。
 - 网页内容、登录方式与可用性完全取决于 LightVela 官方网站，官方改版可能影响壳的个别适配（如下拉刷新的滚动检测）。
 - **应用内更新要求仓库公开**：仓库是 private 时，不带 Token 的 `releases/latest` 请求返回 404，App 查不到更新（自动检查静默，手动检查提示失败）。App 不内置 Token。
+- **GitHub 匿名 API 限流**：未登录每 IP 每小时 60 次。共享出口网络下额度可能被别人用光，此时检查更新会失败（返回 403），过一会再试即可。
 - **应用内更新依赖签名一致**：release 包目前是 debug 签名，新旧包必须用同一个 debug keystore 构建，否则系统安装器会拒绝覆盖安装。
