@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 可点元素背景：pressed = 圆角水波纹（另有 0.96 缩放），focused = 2dp 描边环，默认透明 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/ripple">
+    <item android:id="@android:id/mask">
+        <shape>
+            <corners android:radius="@dimen/radius_inner" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape>
+                    <corners android:radius="@dimen/radius_inner" />
+                    <stroke android:width="@dimen/stroke_focus" android:color="@color/brand" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="@dimen/radius_inner" />
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

@@ -30,7 +30,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageButton
-import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -40,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -236,19 +236,17 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_nav).setOnClickListener { showQuickNav(it) }
         findViewById<View>(R.id.btn_more).setOnClickListener { showMoreMenu(it) }
         showToolbarFab.setOnClickListener { setToolbarHidden(false) }
+        Motion.pressable(showToolbarFab)
         setToolbarHidden(prefs.toolbarHidden)
         updateNavButtons()
     }
 
     private fun showQuickNav(anchor: View) {
-        val menu = PopupMenu(this, anchor)
-        QuickNav.Entry.entries.forEachIndexed { i, entry -> menu.menu.add(0, i, i, entry.label) }
-        menu.setOnMenuItemClickListener { item ->
-            val entry = QuickNav.Entry.entries[item.itemId]
-            webView.loadUrl(QuickNav.build(entry, currentUrl(), prefs.homeSite.url))
-            true
-        }
-        menu.show()
+        ShellMenu(anchor).show(
+            QuickNav.Entry.entries.map { entry ->
+                ShellMenu.Item(entry.label) { webView.loadUrl(QuickNav.build(entry, currentUrl(), prefs.homeSite.url)) }
+            },
+        )
     }
 
     /** 只给 LightVela 自家页面授予麦克风/摄像头；缺安卓权限时先申请，拒绝则 deny 并提示。 */
@@ -280,27 +278,22 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
     private fun showMoreMenu(anchor: View) {
-        val menu = PopupMenu(this, anchor)
-        menu.menuInflater.inflate(R.menu.more, menu.menu)
-        menu.menu.findItem(R.id.action_desktop).isChecked = prefs.desktopUa
-        menu.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.action_open_browser -> currentUrl()?.let { launcher.openInBrowser(it) }
-                R.id.action_clear_cache -> {
+        ShellMenu(anchor).show(
+            listOf(
+                ShellMenu.Item(getString(R.string.open_in_browser)) { currentUrl()?.let { launcher.openInBrowser(it) } },
+                ShellMenu.Item(getString(R.string.clear_cache)) {
                     webView.clearCache(true)
                     toast(getString(R.string.cache_cleared))
-                }
-                R.id.action_desktop -> {
+                },
+                ShellMenu.Item(getString(R.string.desktop_mode), checked = prefs.desktopUa) {
                     prefs.desktopUa = !prefs.desktopUa
                     applyUserAgent(reload = true)
                     toast(getString(if (prefs.desktopUa) R.string.desktop_on else R.string.desktop_off))
-                }
-                R.id.action_hide_toolbar -> setToolbarHidden(true)
-                R.id.action_settings -> startActivity(Intent(this, SettingsActivity::class.java))
-            }
-            true
-        }
-        menu.show()
+                },
+                ShellMenu.Item(getString(R.string.hide_toolbar)) { setToolbarHidden(true) },
+                ShellMenu.Item(getString(R.string.settings)) { startActivity(Intent(this, SettingsActivity::class.java)) },
+            ),
+        )
     }
 
     private fun setToolbarHidden(hidden: Boolean) {
@@ -348,9 +341,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateNavButtons() {
         btnBack.isEnabled = webView.canGoBack()
-        btnBack.alpha = if (btnBack.isEnabled) 1f else 0.38f
         btnForward.isEnabled = webView.canGoForward()
-        btnForward.alpha = if (btnForward.isEnabled) 1f else 0.38f
     }
 
     /** 统一入口：根据 [UrlPolicy] 决定 WebView 内加载还是交给外部。返回 true 表示已拦截。 */
@@ -433,6 +424,7 @@ class MainActivity : AppCompatActivity() {
             mainFrameFailed = true
             failedUrl = request.url.toString()
             errorDetail.text = getString(R.string.error_detail, error.description ?: "", error.errorCode, failedUrl)
+            if (!errorView.isVisible) Motion.stagger((errorView as ViewGroup).children.map { listOf(it) }.toList())
             errorView.isVisible = true
             swipe.isRefreshing = false
         }

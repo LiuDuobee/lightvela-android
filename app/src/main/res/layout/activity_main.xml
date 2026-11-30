@@ -42,11 +42,19 @@
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="32dp"
+            android:padding="@dimen/space_24"
             android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/avatar_size"
+                android:layout_height="@dimen/avatar_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_alert"
+                app:tint="@color/brand" />
 
             <TextView
                 android:layout_width="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
                 android:layout_height="wrap_content"
                 android:text="@string/error_title"
                 android:textAppearance="?attr/textAppearanceTitleLarge" />
@@ -55,25 +63,27 @@
                 android:id="@+id/error_detail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="@dimen/space_8"
                 android:gravity="center"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/text_secondary"
                 android:textIsSelectable="true" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_retry"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/space_24"
                 android:text="@string/retry" />
         </LinearLayout>
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/show_toolbar"
+            style="@style/ShellFab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="@dimen/space_8"
             android:alpha="0.7"
             android:contentDescription="@string/show_toolbar"
             android:visibility="gone"
@@ -84,8 +94,8 @@
     <LinearLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="@color/bar_bg"
+        android:layout_height="@dimen/bar_height"
+        android:background="@drawable/bg_bar"
         android:orientation="horizontal">
 
         <ImageButton
