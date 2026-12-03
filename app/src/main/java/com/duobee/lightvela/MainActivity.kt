@@ -26,6 +26,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -35,6 +36,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -376,6 +378,7 @@ class MainActivity : AppCompatActivity() {
 
     /** 正在承载 POST 响应的弹窗 WebView（盖在主页面上），返回键或 window.close() 关闭。 */
     private var hostedPopup: WebView? = null
+    private val mainFrameMethods = MainFrameMethods()
 
     private fun showHostedPopup(popup: WebView) {
         if (hostedPopup === popup) return
@@ -398,8 +401,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private inner class ShellWebViewClient : WebViewClient() {
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-            handleNavigation(request.url.toString(), request.isForMainFrame)
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            // 服务器跳转（如 POST 后 303 回同一地址）不会再经过 shouldInterceptRequest，在这里记下跳转后的方法
+            if (request.isForMainFrame && request.isRedirect) mainFrameMethods.record(request.url.toString(), request.method)
+            return handleNavigation(request.url.toString(), request.isForMainFrame)
+        }
+
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            if (request.isForMainFrame) mainFrameMethods.record(request.url.toString(), request.method)
+            return null
+        }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             // 主页面开始新的跳转（工具栏首页/快捷导航等）时，收起仍盖在上面的 POST 弹窗
@@ -520,6 +531,11 @@ class MainActivity : AppCompatActivity() {
                 override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean =
                     take(v, request.url.toString()) || handled
 
+                override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    if (request.isForMainFrame) mainFrameMethods.record(request.url.toString(), request.method)
+                    return null
+                }
+
                 // POST 表单（target=_blank / window.open 后提交）不会经过 shouldOverrideUrlLoading，
                 // 这里只能拿到 URL，拿不到请求体；若转给主 WebView 只能用 GET 重发，表单字段会丢。
                 // 所以这种情况不转发，直接把弹窗 WebView 盖在主页面上承载这次 POST 的响应；
@@ -590,10 +606,25 @@ class MainActivity : AppCompatActivity() {
             "data" -> withStoragePermission {
                 saveDataUrl(url, downloads.guessName(url, contentDisposition, mimeType), mimeType)
             }
-            "http", "https" -> withStoragePermission {
-                runCatching { downloads.enqueue(url, userAgent, contentDisposition, mimeType) }
-                    .onSuccess { toast(getString(R.string.download_started, it)) }
-                    .onFailure { toast(getString(R.string.download_failed)) }
+            "http", "https" -> {
+                val start = {
+                    withStoragePermission {
+                        runCatching { downloads.enqueue(url, userAgent, contentDisposition, mimeType) }
+                            .onSuccess { toast(getString(R.string.download_started, it)) }
+                            .onFailure { toast(getString(R.string.download_failed)) }
+                    }
+                }
+                // 表单 POST 直接返回的附件：DownloadManager 只能用 GET 重新请求、带不上表单字段，先说明再让用户决定
+                if (mainFrameMethods.isPost(url)) {
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.post_download_title)
+                        .setMessage(getString(R.string.post_download_message, url))
+                        .setPositiveButton(R.string.post_download_try_get) { _, _ -> start() }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                } else {
+                    start()
+                }
             }
             else -> toast(getString(R.string.download_failed))
         }
