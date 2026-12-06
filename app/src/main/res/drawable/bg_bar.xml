@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底栏：通栏贴边，不做圆角；顶部 1dp、10% 的分隔线 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/bar_bg" />
+    <item android:height="@dimen/stroke_hairline" android:drawable="@color/hairline" android:gravity="top" />
+</layer-list>

@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bar_bg">#1E2226</color>
-    <color name="bar_icon">#CFD8DC</color>
+    <color name="brand">#CEA7FB</color>
+    <color name="on_brand">#24066F</color>
+    <color name="brand_container">#3A1AA8</color>
+    <color name="on_brand_container">#E8D5F6</color>
+    <color name="accent">#6BB7F1</color>
+    <color name="bg">#121019</color>
+    <color name="surface">#1D1928</color>
+    <color name="text">#ECE6F5</color>
+    <color name="text_secondary">#B3ABC4</color>
+    <color name="bar_bg">#181521</color>
+    <color name="bar_icon">#CFC8DE</color>
+    <color name="hairline">#1AFFFFFF</color>
+    <color name="ripple">#29CEA7FB</color>
+    <color name="splash_bg">#1E0F4D</color>
+    <color name="splash_text">#E8D5F6</color>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 按下 80ms 缩到 0.96；松手 150ms 回弹到 1（overshoot tension 1.5）。只动 scale，不碰背景，和 ripple 互不影响 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true" android:state_pressed="true">
+        <set>
+            <objectAnimator android:duration="80" android:interpolator="@android:interpolator/decelerate_quad" android:propertyName="scaleX" android:valueTo="0.96" android:valueType="floatType" />
+            <objectAnimator android:duration="80" android:interpolator="@android:interpolator/decelerate_quad" android:propertyName="scaleY" android:valueTo="0.96" android:valueType="floatType" />
+        </set>
+    </item>
+    <item>
+        <set>
+            <objectAnimator android:duration="150" android:interpolator="@interpolator/spring_soft" android:propertyName="scaleX" android:valueTo="1" android:valueType="floatType" />
+            <objectAnimator android:duration="150" android:interpolator="@interpolator/spring_soft" android:propertyName="scaleY" android:valueTo="1" android:valueType="floatType" />
+        </set>
+    </item>
+</selector>

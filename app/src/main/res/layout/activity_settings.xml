@@ -10,39 +10,37 @@
         android:id="@+id/settings_toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:navigationContentDescription="@string/back"
+        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="@string/settings" />
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
 
+        <!-- 每个分组 = 标题 + 卡片；入场时按分组错峰（见 Motion.stagger） -->
         <LinearLayout
+            android:id="@+id/settings_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:paddingBottom="@dimen/space_24">
 
             <TextView style="@style/SettingsHeader" android:text="@string/settings_home" />
 
             <RadioGroup
                 android:id="@+id/home_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="12dp"
-                android:paddingEnd="20dp">
+                style="@style/SettingsCard">
 
                 <RadioButton
                     android:id="@+id/home_cn"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    style="@style/SettingsRadio"
                     android:text="@string/home_cn" />
 
                 <RadioButton
                     android:id="@+id/home_intl"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    style="@style/SettingsRadio"
                     android:text="@string/home_intl" />
             </RadioGroup>
 
@@ -50,64 +48,73 @@
 
             <RadioGroup
                 android:id="@+id/start_group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="12dp"
-                android:paddingEnd="20dp">
+                style="@style/SettingsCard">
 
                 <RadioButton
                     android:id="@+id/start_chat"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    style="@style/SettingsRadio"
                     android:text="@string/start_chat" />
 
                 <RadioButton
                     android:id="@+id/start_site"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    style="@style/SettingsRadio"
                     android:text="@string/start_site" />
 
                 <RadioButton
                     android:id="@+id/start_last"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    style="@style/SettingsRadio"
                     android:text="@string/start_last" />
             </RadioGroup>
 
             <TextView style="@style/SettingsHeader" android:text="@string/settings_browse" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/desktop_switch"
-                style="@style/SettingsItem"
-                android:background="@null"
-                android:text="@string/desktop_ua" />
+            <LinearLayout style="@style/SettingsCard">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/desktop_switch"
+                    style="@style/SettingsItem"
+                    android:text="@string/desktop_ua" />
+            </LinearLayout>
 
             <TextView style="@style/SettingsHeader" android:text="@string/settings_data" />
 
-            <TextView
-                android:id="@+id/btn_clear_cookies"
-                style="@style/SettingsItem"
-                android:text="@string/clear_cookies" />
+            <LinearLayout style="@style/SettingsCard">
 
-            <TextView
-                android:id="@+id/btn_clear_cache"
-                style="@style/SettingsItem"
-                android:text="@string/clear_cache" />
+                <TextView
+                    android:id="@+id/btn_clear_cookies"
+                    style="@style/SettingsItem"
+                    android:text="@string/clear_cookies" />
+
+                <TextView
+                    android:id="@+id/btn_clear_cache"
+                    style="@style/SettingsItem"
+                    android:text="@string/clear_cache" />
+            </LinearLayout>
 
             <TextView style="@style/SettingsHeader" android:text="@string/settings_about" />
 
-            <TextView
-                android:id="@+id/about_version"
-                style="@style/SettingsItem"
-                android:background="@null" />
+            <LinearLayout style="@style/SettingsCard">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:text="@string/about_disclaimer"
-                android:textAppearance="?attr/textAppearanceBodyMedium" />
+                <TextView
+                    android:id="@+id/btn_check_update"
+                    style="@style/SettingsItem"
+                    android:text="@string/update_check" />
+
+                <TextView
+                    android:id="@+id/about_version"
+                    style="@style/SettingsText"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/space_12"
+                    android:paddingEnd="@dimen/space_12"
+                    android:paddingBottom="@dimen/space_12"
+                    android:text="@string/about_disclaimer"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
