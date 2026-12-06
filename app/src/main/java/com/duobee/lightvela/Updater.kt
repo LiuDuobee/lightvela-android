@@ -106,12 +106,17 @@ class Updater(private val activity: ComponentActivity) {
 
     private fun showUpdateDialog(release: ReleaseInfo) {
         dialog?.dismiss()
-        dialog = AlertDialog.Builder(activity)
-            .setTitle(activity.getString(R.string.update_found, release.tag.trimStart('v', 'V')))
-            .setMessage(UpdateLogic.summary(release.notes).ifEmpty { activity.getString(R.string.update_no_notes) })
-            .setPositiveButton(R.string.update_now) { _, _ -> startDownload(release) }
-            .setNegativeButton(R.string.update_later) { _, _ -> prefs.skippedUpdate = release.tag }
-            .show()
+        dialog = ShellDialog.show(
+            activity,
+            title = activity.getString(R.string.update_found, release.tag.trimStart('v', 'V')),
+            subtitle = activity.getString(R.string.update_current, BuildConfig.VERSION_NAME),
+            showIcon = true,
+            message = UpdateLogic.summary(release.notes).ifEmpty { activity.getString(R.string.update_no_notes) },
+            positive = activity.getString(R.string.update_now),
+            onPositive = { startDownload(release) },
+            negative = activity.getString(R.string.update_later),
+            onNegative = { prefs.skippedUpdate = release.tag },
+        )
     }
 
     private fun startDownload(release: ReleaseInfo) {
@@ -121,12 +126,15 @@ class Updater(private val activity: ComponentActivity) {
         val bar = view.findViewById<LinearProgressIndicator>(R.id.update_progress)
         val text = view.findViewById<TextView>(R.id.update_progress_text)
         text.text = activity.getString(R.string.update_progress, 0, mb(0), mb(release.apkSize))
-        dialog = AlertDialog.Builder(activity)
-            .setTitle(activity.getString(R.string.update_downloading, release.tag.trimStart('v', 'V')))
-            .setView(view)
-            .setCancelable(false)
-            .setNegativeButton(R.string.update_cancel) { _, _ -> cancelled.set(true) }
-            .show()
+        dialog = ShellDialog.show(
+            activity,
+            title = activity.getString(R.string.update_downloading, release.tag.trimStart('v', 'V')),
+            content = view,
+            showIcon = true,
+            cancelable = false,
+            negative = activity.getString(R.string.update_cancel),
+            onNegative = { cancelled.set(true) },
+        )
 
         val target = File(File(activity.cacheDir, "updates").apply { mkdirs() }, UpdateLogic.APK_NAME)
         io.execute {
@@ -219,16 +227,19 @@ class Updater(private val activity: ComponentActivity) {
         if (activity.packageManager.canRequestPackageInstalls()) return launchInstaller(apk)
         // 第一次点安装时才引导去开「允许安装未知应用」
         pendingApk = apk
-        dialog = AlertDialog.Builder(activity)
-            .setTitle(R.string.update_allow_title)
-            .setMessage(R.string.update_allow_message)
-            .setPositiveButton(R.string.update_allow_go) { _, _ ->
+        dialog = ShellDialog.show(
+            activity,
+            title = activity.getString(R.string.update_allow_title),
+            message = activity.getString(R.string.update_allow_message),
+            showIcon = true,
+            positive = activity.getString(R.string.update_allow_go),
+            onPositive = {
                 unknownSources.launch(
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")),
                 )
-            }
-            .setNegativeButton(R.string.update_cancel, null)
-            .show()
+            },
+            negative = activity.getString(R.string.update_cancel),
+        )
     }
 
     private fun launchInstaller(apk: File) {
