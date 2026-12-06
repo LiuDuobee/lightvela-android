@@ -35,7 +35,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -608,12 +607,14 @@ class MainActivity : AppCompatActivity() {
                 }
                 // 表单 POST 直接返回的附件：DownloadManager 只能用 GET 重新请求、带不上表单字段，先说明再让用户决定
                 if (mainFrameMethods.isPost(url)) {
-                    AlertDialog.Builder(this)
-                        .setTitle(R.string.post_download_title)
-                        .setMessage(getString(R.string.post_download_message, url))
-                        .setPositiveButton(R.string.post_download_try_get) { _, _ -> start() }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show()
+                    ShellDialog.show(
+                        this,
+                        title = getString(R.string.post_download_title),
+                        message = getString(R.string.post_download_message, url),
+                        positive = getString(R.string.post_download_try_get),
+                        onPositive = { start() },
+                        negative = getString(android.R.string.cancel),
+                    )
                 } else {
                     start()
                 }
